@@ -1,0 +1,2279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ブラウザ版のつくり方 — ソースコード入門</title>
+<style>
+:root{
+  --primary:#174e80; --primary-dark:#0f375c; --primary-light:#e8f0f8;
+  --accent:#008272; --danger:#b22828; --warning:#b87600;
+  --border:#d6dbe2; --text:#20262e; --sub:#68707a; --surface:#f8f9fb;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:"Yu Gothic UI","Yu Gothic","Hiragino Sans","Noto Sans JP",sans-serif;
+  color:var(--text); background:#fff; line-height:1.8; font-size:15px;
+}
+#layout{display:flex; align-items:flex-start}
+nav{
+  position:sticky; top:0; width:270px; flex:0 0 270px; height:100vh; overflow-y:auto;
+  background:var(--surface); border-right:1px solid var(--border); padding:24px 0;
+}
+nav h2{font-size:13px; color:var(--sub); margin:0 0 12px 20px; letter-spacing:.08em}
+nav a{
+  display:block; padding:7px 20px; color:var(--text); text-decoration:none; font-size:13.5px;
+  border-left:3px solid transparent;
+}
+nav a:hover{background:var(--primary-light); border-left-color:var(--primary); color:var(--primary-dark)}
+main{flex:1; min-width:0; padding:36px 48px 96px; max-width:1080px}
+header.doc{border-bottom:3px solid var(--primary); padding-bottom:18px; margin-bottom:32px}
+header.doc h1{margin:0 0 6px; font-size:27px; color:var(--primary-dark); letter-spacing:.02em}
+header.doc .meta{color:var(--sub); font-size:13px}
+h2{
+  font-size:20px; color:var(--primary-dark); margin:48px 0 14px; padding:8px 0 8px 14px;
+  border-left:5px solid var(--primary); background:linear-gradient(90deg,var(--primary-light),transparent);
+}
+h3{font-size:16px; color:var(--primary); margin:28px 0 10px; padding-bottom:4px; border-bottom:1px solid var(--border)}
+h4{font-size:14.5px; margin:20px 0 6px; color:var(--text)}
+p{margin:10px 0}
+table{border-collapse:collapse; width:100%; margin:14px 0; font-size:13.5px}
+th,td{border:1px solid var(--border); padding:7px 10px; text-align:left; vertical-align:top}
+th{background:var(--primary-light); color:var(--primary-dark); font-weight:600; white-space:nowrap}
+td.num,th.num{text-align:right; font-family:Consolas,monospace}
+code{background:#f2f4f7; padding:2px 5px; border-radius:3px; font-family:Consolas,"MS Gothic",monospace; font-size:.92em}
+pre{
+  background:#1e2b38; color:#e6edf3; padding:14px 18px; border-radius:5px; overflow-x:auto;
+  font-family:Consolas,"MS Gothic",monospace; font-size:12.5px; line-height:1.65;
+}
+pre .c{color:#8aa2b8}
+.note,.warn,.ok{
+  border-left:4px solid var(--primary); background:var(--primary-light);
+  padding:12px 16px; margin:14px 0; border-radius:0 4px 4px 0; font-size:14px;
+}
+.warn{border-left-color:var(--warning); background:#fdf4e3}
+.ok{border-left-color:var(--accent); background:#e6f5f2}
+.note b,.warn b,.ok b{display:block; margin-bottom:4px}
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:0; margin:18px 0}
+.flow .step{
+  background:#fff; border:1px solid var(--border); border-top:3px solid var(--primary);
+  padding:10px 14px; min-width:132px; font-size:13px; border-radius:3px;
+}
+.flow .step b{display:block; color:var(--primary-dark); font-size:13.5px}
+.flow .step span{color:var(--sub); font-size:12px}
+.flow .arrow{display:flex; align-items:center; color:var(--primary); padding:0 8px; font-size:18px}
+.arch{display:grid; gap:10px; margin:18px 0}
+.arch .layer{border:1px solid var(--border); border-radius:4px; padding:12px 16px; background:#fff}
+.arch .layer h4{margin:0 0 6px; color:var(--primary-dark)}
+.arch .layer.ui{border-top:3px solid var(--primary)}
+.arch .layer.svc{border-top:3px solid var(--accent)}
+.arch .layer.data{border-top:3px solid var(--warning)}
+.arch .layer.db{border-top:3px solid var(--sub); background:var(--surface)}
+.arch .items{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+.arch .items span{background:var(--surface); border:1px solid var(--border); border-radius:3px; padding:3px 9px; font-size:12.5px}
+.journal{width:auto; min-width:560px}
+.journal th{text-align:center}
+.journal td.dr{background:#fbfcfd}
+.journal td.cr{background:#fdfcfb}
+.badge{display:inline-block; padding:1px 8px; border-radius:10px; font-size:11.5px; border:1px solid}
+.badge.a{color:var(--accent); border-color:var(--accent); background:#e6f5f2}
+.badge.b{color:var(--primary); border-color:var(--primary); background:var(--primary-light)}
+.badge.c{color:var(--warning); border-color:var(--warning); background:#fdf4e3}
+.badge.d{color:var(--danger); border-color:var(--danger); background:#fdecec}
+ul,ol{margin:8px 0; padding-left:24px}
+li{margin:3px 0}
+footer{margin-top:64px; padding-top:18px; border-top:1px solid var(--border); color:var(--sub); font-size:12.5px}
+@media (max-width:900px){
+  #layout{display:block}
+  nav{position:static; width:auto; height:auto; border-right:none; border-bottom:1px solid var(--border)}
+  main{padding:24px}
+}
+@media print{
+  @page{size:A4; margin:14mm 12mm}
+  body{font-size:10.5pt; line-height:1.6}
+  #layout{display:block}
+  nav{display:none}
+  main{max-width:none; padding:0}
+  h2{page-break-after:avoid; break-after:avoid}
+  h3,h4{page-break-after:avoid; break-after:avoid}
+  table,pre,.note,.warn,.ok,.flow,.arch{page-break-inside:avoid; break-inside:avoid}
+  tr{page-break-inside:avoid; break-inside:avoid}
+  pre{background:#f2f4f7; color:#1e2b38; border:1px solid var(--border); font-size:8.5pt}
+  pre .c{color:#5a6b7c}
+  a{color:inherit; text-decoration:none}
+}
+
+/*--- 入門書で足したもの ---*/
+header.doc h1 .sub2{font-size:16px; color:var(--sub); font-weight:400; letter-spacing:0}
+nav .navpart{
+  font-size:11.5px; color:#fff; background:var(--primary-dark); letter-spacing:.06em;
+  margin:14px 0 4px; padding:5px 20px;
+}
+.lead{
+  background:var(--primary-light); border-left:5px solid var(--primary);
+  padding:14px 20px; margin:16px 0; border-radius:0 5px 5px 0;
+}
+.lead p{margin:0; font-size:15.5px}
+
+table.files{font-size:12.5px; table-layout:fixed}
+table.files td{word-break:break-word; vertical-align:top}
+table.files td.mem{font-family:Consolas,"MS Gothic",monospace; font-size:11.5px; color:var(--sub)}
+table.files tr.grp td{background:var(--primary-light); color:var(--primary-dark); font-weight:600; font-size:13px}
+table.files .sub{color:var(--sub); font-size:11px; font-family:Consolas,monospace}
+.tag{display:inline-block; font-size:10.5px; background:#eef2f6; color:var(--sub);
+     border:1px solid var(--border); border-radius:3px; padding:0 5px; margin-left:4px}
+.sub{color:var(--sub); font-size:12px}
+
+/* 登場人物 */
+.cast{display:flex; align-items:stretch; gap:6px; margin:20px 0; flex-wrap:wrap}
+.cast .castbox{
+  flex:1 1 210px; border:1px solid var(--border); border-top:4px solid var(--primary);
+  border-radius:5px; padding:14px 16px; background:#fff; text-align:center;
+}
+.cast .casticon{font-size:30px; line-height:1.2}
+.cast .castname{font-size:16px; font-weight:600; color:var(--primary-dark); margin-top:4px}
+.cast .castsub{font-size:11.5px; color:var(--sub); font-family:Consolas,monospace; margin-bottom:8px}
+.cast .castbox p{font-size:13px; margin:0; text-align:left; line-height:1.75}
+.cast .castarrow{display:flex; align-items:center; color:var(--sub); font-size:20px}
+
+/* 1 往復の道のり */
+.trip{margin:18px 0}
+.trip .tripstep{
+  position:relative; border-left:3px solid var(--primary); margin-left:16px;
+  padding:9px 0 9px 20px; font-size:13.5px;
+}
+.trip .tripstep .n{
+  position:absolute; left:-15px; top:8px; width:26px; height:26px; border-radius:50%;
+  background:var(--primary); color:#fff; font-size:13px; font-weight:600;
+  display:flex; align-items:center; justify-content:center;
+}
+.trip .tripstep b{display:block; font-size:14.5px}
+.trip .tripstep .who{
+  display:inline-block; font-size:11px; color:var(--sub); background:var(--surface);
+  border:1px solid var(--border); border-radius:3px; padding:1px 7px; margin:3px 0;
+}
+.trip .tripstep code{display:inline-block; margin-top:3px; font-size:12px}
+
+/* 層の積み重ね */
+.layerstack{margin:18px 0; max-width:620px}
+.layerstack .layer{
+  border:1px solid var(--border); border-radius:4px; padding:10px 16px; font-size:14px;
+  background:#fff; border-left:5px solid var(--primary);
+}
+.layerstack .layer span{display:block; font-size:12.5px; color:var(--sub); font-weight:400}
+.layerstack .layer.l1{border-left-color:var(--accent); background:#e6f5f2}
+.layerstack .layerdown{color:var(--sub); font-size:12px; padding:5px 0 5px 18px}
+
+/* 工程番号 */
+.stepbadge{
+  display:inline-block; background:var(--primary); color:#fff; font-size:13px;
+  border-radius:4px; padding:2px 10px; margin-right:8px; vertical-align:middle;
+}
+td.stepn{
+  text-align:center; font-weight:600; color:#fff; background:var(--primary);
+  font-family:Consolas,monospace;
+}
+.goal{
+  border:2px dashed var(--accent); background:#e6f5f2; border-radius:5px;
+  padding:12px 18px; margin:14px 0; font-size:14.5px;
+}
+.goal::before{content:"🎯 この工程のゴール : "; font-weight:600; color:var(--accent)}
+
+/* 用語の囲み */
+.termbox{
+  border:1px solid var(--border); border-left:4px solid var(--sub); background:var(--surface);
+  padding:12px 16px; margin:14px 0; font-size:13.5px; border-radius:0 4px 4px 0;
+}
+.termbox pre{margin:8px 0 4px}
+pre.small{font-size:12px; padding:10px 14px}
+
+/* 1 行ずつの注釈 */
+table.lineby{font-size:13px; margin:10px 0 16px}
+table.lineby td{vertical-align:top}
+table.lineby td.code{
+  width:210px; background:var(--surface); font-family:Consolas,"MS Gothic",monospace;
+  font-size:12px; white-space:normal; word-break:break-all;
+}
+
+/* 用語じてん */
+table.dict td.w{
+  width:170px; font-weight:600; color:var(--primary-dark); background:var(--surface);
+  vertical-align:top;
+}
+table.dict td.w .sub{display:block; font-weight:400; font-size:11px}
+
+/* 2 段の比較 */
+.side{display:flex; gap:14px; margin:16px 0; flex-wrap:wrap}
+.side .sidecol{flex:1 1 360px; min-width:0}
+.side .sidehead{
+  font-size:12.5px; padding:5px 10px; border:1px solid var(--border);
+  border-bottom:none; background:var(--surface); border-radius:4px 4px 0 0;
+}
+.side .sidehead.ng{background:#fdeaea; border-color:#e8b4b4; color:var(--danger); font-weight:600}
+.side .sidehead.ok2{background:#e6f5f2; border-color:#a9d9cf; color:var(--accent); font-weight:600}
+.side pre{margin:0; border-radius:0 0 4px 4px; font-size:12px; line-height:1.65}
+.side .sidenote{font-size:12.5px; color:var(--sub); margin:8px 0 0}
+
+/* 開発中と本番 */
+.flow2{display:flex; gap:26px; margin:18px 0; flex-wrap:wrap}
+.flow2 .col{flex:1 1 280px; min-width:0; text-align:center}
+.flow2 .colhead{font-size:13.5px; margin-bottom:8px; font-weight:600; color:var(--primary-dark)}
+.flow2 .box{
+  border:1px solid var(--border); border-top:3px solid var(--primary); background:#fff;
+  padding:8px 10px; border-radius:3px; font-size:13px; font-weight:600;
+}
+.flow2 .box span{display:block; font-weight:400; font-size:11.5px; color:var(--sub)}
+.flow2 .box.db{border-top-color:var(--accent); background:#e6f5f2}
+.flow2 .arrowd{color:var(--sub); font-size:11px; padding:4px 0}
+
+@media print{
+  nav{display:none}
+  main{max-width:none; padding:0}
+  table.files{font-size:10.5px}
+}
+</style>
+</head>
+<body>
+<div id="layout">
+<nav>
+  <h2>目次</h2>
+  <div class="navpart">第 I 部 まず全体をつかむ</div>
+  <a href="#s1">1. この本について</a>
+  <a href="#s2">2. 登場人物は 3 人だけ</a>
+  <a href="#s3">3. ボタンを 1 回押すと何が起きるか</a>
+  <div class="navpart">第 II 部 同じものを作るなら</div>
+  <a href="#s4">4. 工程の全体像</a>
+  <a href="#s5">工程 0. 何で作るか決める</a>
+  <a href="#s6">工程 1. フォルダを作る</a>
+  <a href="#s7">工程 2. データベースにつなぐ</a>
+  <a href="#s8">工程 3. HTTP で返す</a>
+  <a href="#s9">工程 4. ブラウザに出す</a>
+  <a href="#s10">工程 5. ログインを付ける</a>
+  <a href="#s11">工程 6. 業務を 1 本作る</a>
+  <a href="#s12">工程 7. 同じ形で量産する</a>
+  <a href="#s13">工程 8. テストを書く</a>
+  <a href="#s14">工程 9. 配る</a>
+  <div class="navpart">第 III 部 困ったとき</div>
+  <a href="#s15">15. つまずきどころ集</a>
+  <a href="#s16">16. 用語じてん</a>
+  <a href="#s17">17. ファイル全一覧</a>
+</nav>
+
+<main>
+<header class="doc">
+  <h1>ブラウザ版のつくり方<br><span class="sub2">— 同じシステムを作るなら、どういう順で何を書くか</span></h1>
+  <div class="meta">
+    ワークフロー型基幹システム (ブラウザ版) ソースコード入門 ／ Node.js + React + SQL Server ／ 2026年9月
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. この本について</h2>
+
+<div class="lead">
+<p>
+この本は、<b>プログラムを書いたことがない方</b>が、
+<b>ブラウザで動く業務システムがどうやってできているか</b>を
+最後まで読み通せるように書いたものです。
+</p>
+</div>
+
+<h3>1-1. 前提にしていること</h3>
+
+<table>
+<tr><th style="width:230px">要る</th><th>要らない</th></tr>
+<tr><td>
+  ・業務のことは分かる<br>
+  ・Excel や業務システムを使ったことがある<br>
+  ・パソコンのフォルダとファイルが分かる
+</td><td>
+  ・プログラミングの経験<br>
+  ・データベースの知識<br>
+  ・専門用語 — <b>出てきたら、その場で必ず説明します</b>
+</td></tr>
+</table>
+
+<h3>1-2. 二つの読み方</h3>
+
+<table>
+<tr><th style="width:230px">目的</th><th>読み方</th></tr>
+<tr><td><b>仕組みを知りたい</b></td>
+  <td><a href="#s1">1 章</a>から <a href="#s3">3 章</a>まで。
+      ここだけで「何がどう動いているか」は分かります。15 分ほどです</td></tr>
+<tr><td><b>作り方を知りたい</b></td>
+  <td>そのまま <a href="#s4">4 章</a>へ。<b>実際に作った順</b>に、
+      その工程で何を書いたかを見ていきます</td></tr>
+</table>
+
+<div class="note"><b>コードが出てきても、身構えなくて大丈夫です</b>
+この本に出てくるコードは<b>すべて実物</b>ですが、1 回に出すのは 5 〜 15 行だけです。
+そして<b>1 行ずつ日本語の注釈</b>を付けてあります。<br>
+分からない行があっても、<b>飛ばして先へ進んでください。</b>
+全体の形がつかめれば、それで十分です。
+</div>
+
+<h3>1-3. 何を作ったのか</h3>
+
+<p>
+経費の申請から、承認、発注、請求、会計の仕訳、決算まで — 会社の業務を一通り扱うシステムです。
+すでにある Windows アプリ版と<b>同じ機能・同じデータ</b>を、ブラウザで動く形で作り直しました。
+</p>
+
+<table>
+<tr><th style="width:230px">項目</th><th class="num" style="width:150px">数</th><th>中身</th></tr>
+<tr><td>画面</td><td class="num">66 本</td><td>経費申請・承認・発注・請求・仕訳・決算 …</td></tr>
+<tr><td>機能</td><td class="num">65 個</td><td>メニューに出てくる単位</td></tr>
+<tr><td>サーバーの処理</td><td class="num">512 本</td><td>画面からの「これをして」の受け口</td></tr>
+<tr><td>ファイル</td><td class="num">204 本</td><td>全部で 70,274 行</td></tr>
+<tr><td>作った期間</td><td class="num">2 日</td><td>※ 機能がすでに決まっていたため</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. 登場人物は 3 人だけ</h2>
+
+<p>
+難しそうに見えても、<b>やっていることは 3 人の役割分担</b>です。
+</p>
+
+<div class="cast">
+  <div class="castbox">
+    <div class="casticon">🖥️</div>
+    <div class="castname">ブラウザ</div>
+    <div class="castsub">Chrome / Edge</div>
+    <p>利用者が<b>見て、触る</b>ところ。<br>
+    ボタンを押す、文字を打つ、一覧を見る。<br>
+    <b>それだけ。</b>計算も保存もしない</p>
+  </div>
+  <div class="castarrow">⇄</div>
+  <div class="castbox">
+    <div class="casticon">⚙️</div>
+    <div class="castname">サーバー</div>
+    <div class="castsub">Node.js</div>
+    <p><b>考える</b>ところ。<br>
+    「この人はこれをしてよいか」<br>
+    「消費税はいくらか」<br>
+    <b>判断はすべてここ</b></p>
+  </div>
+  <div class="castarrow">⇄</div>
+  <div class="castbox">
+    <div class="casticon">🗄️</div>
+    <div class="castname">データベース</div>
+    <div class="castsub">SQL Server</div>
+    <p><b>覚えておく</b>ところ。<br>
+    申請、仕訳、社員、取引先。<br>
+    <b>消えては困るもの</b>は全部ここ</p>
+  </div>
+</div>
+
+<h3>2-1. レストランに例えると</h3>
+
+<table>
+<tr><th style="width:190px">レストラン</th><th style="width:170px">このシステム</th><th>役割</th></tr>
+<tr><td>お客さん</td><td><b>ブラウザ</b></td><td>注文する。料理を受け取る。厨房には入らない</td></tr>
+<tr><td>ウェイター</td><td><b>API</b> (受け口)</td>
+  <td>注文を聞く。<b>「それは注文できません」と断ることもある</b></td></tr>
+<tr><td>料理人</td><td><b>サービス</b> (業務ロジック)</td><td>実際に作る。レシピを知っているのはこの人だけ</td></tr>
+<tr><td>冷蔵庫</td><td><b>データベース</b></td><td>材料を保管する</td></tr>
+</table>
+
+<div class="warn"><b>なぜお客さんを厨房に入れないのか</b>
+ブラウザの中身は<b>利用者が自由に書き換えられます</b>。
+「自分は管理者だ」と書き換えることもできてしまいます。<br>
+だから<b>「してよいか」の判断は、必ずサーバー側でやり直します。</b>
+画面でボタンを隠すのは、あくまで<b>見やすくするため</b>であって、
+それが安全の仕組みではありません。<b>これがこのシステムの一番大事な決まりごとです。</b>
+</div>
+
+<h3>2-2. 3 人はどう話すのか</h3>
+
+<table>
+<tr><th style="width:230px">区間</th><th style="width:150px">話し方</th><th>中身</th></tr>
+<tr><td>ブラウザ ⇄ サーバー</td><td><b>HTTP</b></td>
+  <td>ホームページを見るのと同じ仕組み。
+      <b>JSON</b> という、かっこと文字で書いた表のような形でやり取りする</td></tr>
+<tr><td>サーバー ⇄ データベース</td><td><b>SQL</b></td>
+  <td>データベースへの命令文。「この条件の行をください」「この行をこう直して」</td></tr>
+</table>
+
+<div class="termbox">
+<b>JSON（ジェイソン）</b>とは —
+データを書き表すための、決まった書き方のことです。次のような形をしています。
+<pre class="small">{ "loginId": "keiri", "userName": "経理 花子", "isAdmin": false }</pre>
+「項目名」と「値」を <code>:</code> でつなぎ、<code>,</code> で区切るだけ。
+Excel の 1 行を文字で書いたもの、と思ってください。
+</div>
+
+<div class="termbox">
+<b>SQL（エスキューエル）</b>とは —
+データベースへの命令文です。英語に近い形で書きます。
+<pre class="small">SELECT LoginId, UserName FROM m_user WHERE IsActive = 1;
+（意味：m_user という表から、有効な人の ログインID と 氏名 を取ってきて）</pre>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. ボタンを 1 回押すと何が起きるか</h2>
+
+<p>
+ここが分かれば、残りはすべて同じ形の繰り返しです。
+いちばん簡単な画面「<b>監査ログ</b>」(＝誰が・いつ・何をしたかの記録) を例にします。
+</p>
+
+<h3>3-1. 全体の流れ</h3>
+
+<div class="trip">
+  <div class="tripstep"><span class="n">1</span>
+    <b>利用者が [検索] を押す</b>
+    <span class="who">ブラウザ</span></div>
+  <div class="tripstep"><span class="n">2</span>
+    <b>サーバーに「監査ログをください」と頼む</b>
+    <span class="who">ブラウザ → サーバー</span>
+    <code>GET /api/master/audit?from=2026-08-16&amp;to=2026-09-16</code></div>
+  <div class="tripstep"><span class="n">3</span>
+    <b>この人は見てよい人か確かめる</b>
+    <span class="who">サーバー</span>
+    管理者でなければ、ここで断る</div>
+  <div class="tripstep"><span class="n">4</span>
+    <b>データベースに問い合わせる</b>
+    <span class="who">サーバー → DB</span>
+    <code>SELECT … FROM t_audit_log WHERE …</code></div>
+  <div class="tripstep"><span class="n">5</span>
+    <b>結果を JSON に直して返す</b>
+    <span class="who">サーバー → ブラウザ</span></div>
+  <div class="tripstep"><span class="n">6</span>
+    <b>受け取った分を表に並べる</b>
+    <span class="who">ブラウザ</span></div>
+</div>
+
+<p>
+所要時間は <b>0.1 秒ほど</b>です。では、1 ステップずつ実際のコードを見ていきます。
+</p>
+
+<h3>3-2. ① ② 画面が頼む</h3>
+
+<p>ファイル：<code>web/src/views/AuditView.jsx</code></p>
+
+<pre><span class="c">// 「/api/master/audit に、条件を付けて聞きに行く」とだけ書く</span>
+<b>const</b> { data, error, loading } = useAsync(
+  () =&gt; api.get(`/api/master/audit${qs(applied)}`), [applied]);</pre>
+
+<table class="lineby">
+<tr><td class="code"><code>api.get(…)</code></td>
+  <td>サーバーに「ください」と頼む。<code>get</code> は<b>取ってくるだけ</b>という意味</td></tr>
+<tr><td class="code"><code>qs(applied)</code></td>
+  <td>検索条件を URL の後ろに付ける形 (<code>?from=…&amp;to=…</code>) に直す</td></tr>
+<tr><td class="code"><code>useAsync(…)</code></td>
+  <td><b>この 1 行が全部やってくれます。</b>
+      「読み込み中」の表示、失敗したときのメッセージ、条件が変わったら読み直し</td></tr>
+<tr><td class="code"><code>{ data, error, loading }</code></td>
+  <td>結果を 3 つ受け取る。<b>data</b>＝取れたもの、<b>error</b>＝エラー文、<b>loading</b>＝読み込み中か</td></tr>
+<tr><td class="code"><code>[applied]</code></td>
+  <td><b>この中身が変わったら、もう一度読みに行く。</b>
+      検索条件を変えて [検索] を押すと、自動で読み直される仕掛け</td></tr>
+</table>
+
+<div class="note"><b>ここが「今どきの画面」の勘どころ</b>
+昔の作り方なら「一覧を消す → 読み込む → 1 行ずつ足す」と手順を書きました。<br>
+いまの作り方は<b>「こういう状態なら、こう見える」と書くだけ</b>です。
+状態が変われば、変わったところだけが自動で描き直されます。
+</div>
+
+<h3>3-3. ③ サーバーが受ける</h3>
+
+<p>ファイル：<code>server/src/routes/master.js</code></p>
+
+<pre>masterRouter.get('/audit', <b>requireAdmin</b>, handler(<b>async</b> (req, res) =&gt; {
+  res.json(<b>await</b> req.ctx.audit.search({
+    from: qStr(req, 'from'),  to: qStr(req, 'to'),
+    loginId: qStr(req, 'loginId'), eventType: qStr(req, 'eventType'),
+    keyword: qStr(req, 'keyword'), limit: qNum(req, 'limit', 500),
+  }));
+}));</pre>
+
+<table class="lineby">
+<tr><td class="code"><code>.get('/audit', …)</code></td>
+  <td><code>/api/master/audit</code> に来たら、この処理をする、という宣言</td></tr>
+<tr><td class="code"><b><code>requireAdmin</code></b></td>
+  <td><b>ここが関門。</b>管理者でなければ、この先に進ませない。
+      <b>画面の作りに関係なく</b>、ここで必ず確かめる</td></tr>
+<tr><td class="code"><code>qStr(req, 'from')</code></td>
+  <td>URL に付いてきた条件を取り出す。<b>必ず型を通す</b>のが決まり
+      (<a href="#s15">15 章</a>の落とし穴に関わります)</td></tr>
+<tr><td class="code"><code>req.ctx.audit.search(…)</code></td>
+  <td><b>本題は自分ではやらない。</b>「監査ログ担当」に頼むだけ</td></tr>
+<tr><td class="code"><code>res.json(…)</code></td>
+  <td>返ってきたものを JSON にして送り返す</td></tr>
+</table>
+
+<div class="ok"><b>この層は「取り次ぎ」だけ</b>
+ここには<b>業務のルールを書きません。</b>
+「受け取って、確かめて、担当に渡して、返す」だけ。<br>
+だから 469 本ある受け口が、どれも 5 行ほどで済んでいます。
+</div>
+
+<h3>3-4. ④ ⑤ 担当がデータベースに聞く</h3>
+
+<p>ファイル：<code>server/src/services/audit.js</code></p>
+
+<pre><b>async</b> search({ from = null, to = null, loginId = null, … } = {}) {
+
+  <b>const</b> rows = <b>await this</b>.db.query(`
+SELECT TOP (${max}) LogId, LoggedAt, UserId, LoginId, EventType, TargetType, TargetId, Detail
+FROM dbo.t_audit_log
+WHERE (@From    IS NULL OR LoggedAt &gt;= @From)
+  AND (@To      IS NULL OR LoggedAt &lt;  DATEADD(DAY, 1, @To))
+  AND (@LoginId IS NULL OR LoginId = @LoginId)
+ORDER BY LogId DESC;`, { From: from || null, To: to || null, LoginId: loginId || null });
+
+  <b>return</b> rows.map((r) =&gt; ({
+    logId:     int(r.LogId),          <span class="c">// 数値に直す</span>
+    loggedAt:  dateTime(r.LoggedAt),  <span class="c">// 日時に直す</span>
+    loginId:   text(r.LoginId),       <span class="c">// 文字に直す</span>
+    …
+  }));
+}</pre>
+
+<table class="lineby">
+<tr><td class="code"><code>SELECT … FROM … WHERE …</code></td>
+  <td>データベースへの命令文。<b>この形は昔から変わっていません</b></td></tr>
+<tr><td class="code"><code>@From</code> <code>@To</code></td>
+  <td><b>値を直接は書かない。</b>「ここに値が入ります」という目印だけ置き、
+      値は別に渡す。<b>これが最大の安全策です</b> (<a href="#s15">15-1</a>)</td></tr>
+<tr><td class="code"><code>(@From IS NULL OR …)</code></td>
+  <td><b>条件を入れなければ、その条件は無視する</b>という書き方。
+      条件の有無で SQL を書き分けなくて済む</td></tr>
+<tr><td class="code"><code>rows.map(…)</code></td>
+  <td>データベースの並び (<code>LogId</code>) を、画面で使う並び (<code>logId</code>) に直す</td></tr>
+<tr><td class="code"><code>int() dateTime() text()</code></td>
+  <td><b>型をそろえる。</b>これを通さないと思わぬ間違いが起きます
+      (<a href="#s15">15-2</a>)</td></tr>
+</table>
+
+<h3>3-5. ⑥ 画面が並べる</h3>
+
+<pre>&lt;DataGrid
+  rows={data}                       <span class="c">// ③〜⑤で取ってきたもの</span>
+  columns={[
+    { key: 'loggedAt',  header: '日時',      width: 150, format: 'datetime' },
+    { key: 'loginId',   header: 'ログインID', width: 110 },
+    { key: 'eventType', header: '操作',      width: 170 },
+    { key: 'detail',    header: '内容' },
+  ]}
+  empty="この条件の記録はありません。"
+/&gt;</pre>
+
+<p>
+<b>「どの項目を、どんな見出しで、どの幅で出すか」を並べるだけ</b>です。
+表を描く処理そのものは <code>DataGrid</code> という共通の部品が持っているので、
+66 本の画面はどれもこの書き方で済んでいます。
+</p>
+
+<h3>3-6. まとめ — 4 つのファイルだけ</h3>
+
+<table>
+<tr><th style="width:60px"></th><th style="width:250px">ファイル</th><th>役割</th><th class="num" style="width:90px">行数</th></tr>
+<tr><td>画面</td><td><code>web/src/views/AuditView.jsx</code></td>
+  <td>見た目と、頼むこと</td><td class="num">96</td></tr>
+<tr><td>受口</td><td><code>server/src/routes/master.js</code></td>
+  <td>権限の確認と、取り次ぎ</td><td class="num">(の 10 行)</td></tr>
+<tr><td>担当</td><td><code>server/src/services/audit.js</code></td>
+  <td>SQL を書き、型をそろえる</td><td class="num">85</td></tr>
+<tr><td>土台</td><td><code>server/src/db/database.js</code></td>
+  <td>実際にデータベースと話す</td><td class="num">334</td></tr>
+</table>
+
+<div class="ok"><b>残りの 57 画面も、まったく同じ形です</b>
+経費申請も、仕訳も、決算も、<b>この 4 つの層を通ります。</b>
+違うのは「SQL の中身」と「画面に並べる項目」だけ。<br>
+だから 1 本読めれば、残りは読めます。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. 工程の全体像</h2>
+
+<div class="lead">
+<p>
+ここからは「<b>同じものを、もう一度ゼロから作るなら</b>」という目で見ていきます。
+実際にこの順で作りました。
+</p>
+</div>
+
+<h3>4-1. 9 つの工程</h3>
+
+<table>
+<tr><th style="width:60px">工程</th><th style="width:230px">やること</th>
+  <th style="width:250px">できあがるもの</th><th>ここで決まること</th></tr>
+
+<tr><td class="stepn">0</td><td>何で作るか決める</td>
+  <td>技術の組み合わせ</td>
+  <td>あとから変えにくい。<b>一番時間をかけて考えるところ</b></td></tr>
+
+<tr><td class="stepn">1</td><td>フォルダを作る</td>
+  <td>空の箱と、置き場所の決まり</td>
+  <td><b>これが最後まで効いてきます。</b>
+      あとから直すと、全ファイルの書き換えになります</td></tr>
+
+<tr><td class="stepn">2</td><td>データベースにつなぐ</td>
+  <td>「1 行取れた」と表示できる</td>
+  <td><b>最大の難所。</b>ここで詰まると先へ進めません</td></tr>
+
+<tr><td class="stepn">3</td><td>HTTP で返す</td>
+  <td>ブラウザで <code>{"ok":true}</code> が見られる</td>
+  <td>受け口の形</td></tr>
+
+<tr><td class="stepn">4</td><td>ブラウザに出す</td>
+  <td>画面に一覧が 1 つ出る</td>
+  <td>画面の書き方の型</td></tr>
+
+<tr><td class="stepn">5</td><td>ログインを付ける</td>
+  <td>ログインしないと使えなくなる</td>
+  <td>権限の確かめ方</td></tr>
+
+<tr><td class="stepn">6</td><td>業務を 1 本作る</td>
+  <td>経費申請が出せる</td>
+  <td><b>型が決まります。</b>残り 56 本はこの形の繰り返し</td></tr>
+
+<tr><td class="stepn">7</td><td>同じ形で量産する</td>
+  <td>60 機能すべて</td>
+  <td>ここは<b>作業</b>。考えることは少ない</td></tr>
+
+<tr><td class="stepn">8</td><td>テストを書く</td>
+  <td>「計算が合っている」保証</td>
+  <td><b>実際に不具合が 1 件見つかりました</b></td></tr>
+
+<tr><td class="stepn">9</td><td>配る</td>
+  <td>別の PC に入れられる</td>
+  <td>導入手順</td></tr>
+</table>
+
+<div class="warn"><b>工程 0 から 6 までが本番です</b>
+ファイル数でいえば工程 7 (量産) が全体の 8 割を占めますが、
+<b>考えることの 9 割は工程 6 までに終わっています。</b><br>
+逆に言えば、<b>工程 6 までで作った型が悪いと、あとの 100 本以上を全部書き直すことになります。</b>
+</div>
+
+<h3>4-2. 工程ごとに増えたファイル</h3>
+
+<table>
+<tr><th style="width:60px">工程</th><th style="width:250px">増えるフォルダ</th>
+  <th class="num" style="width:110px">ファイル</th><th>備考</th></tr>
+<tr><td class="stepn">1</td><td>(全部の空フォルダ)</td><td class="num">2</td>
+  <td><code>package.json</code> 2 つだけ</td></tr>
+<tr><td class="stepn">2</td><td><code>server/src/db/</code></td><td class="num">4</td>
+  <td>ここが 4 本で済むかが勝負</td></tr>
+<tr><td class="stepn">3</td><td><code>server/src/</code> <code>server/src/lib/</code></td><td class="num">+5</td>
+  <td>起動・設定・共通</td></tr>
+<tr><td class="stepn">4</td><td><code>web/src/</code> <code>web/src/api/</code> <code>components/</code></td><td class="num">+8</td>
+  <td><b>この 8 本が 58 画面の土台</b></td></tr>
+<tr><td class="stepn">5</td><td><code>lib/sessions.js</code> <code>routes/auth.js</code> <code>views/LoginView.jsx</code></td>
+  <td class="num">+3</td><td></td></tr>
+<tr><td class="stepn">6</td><td><code>services/</code> <code>routes/</code> <code>views/</code> に 1 本ずつ</td>
+  <td class="num">+3</td><td><b>型が決まる</b></td></tr>
+<tr><td class="stepn">7</td><td>同上を 59 回</td><td class="num">+134</td>
+  <td>ここが 8 割</td></tr>
+<tr><td class="stepn">8</td><td><code>tests/</code></td><td class="num">+10</td><td>122 件</td></tr>
+<tr><td class="stepn">9</td><td><code>installer/</code> <code>db/</code> <code>docs/</code></td><td class="num">+16</td><td></td></tr>
+</table>
+
+<p class="sub">
+この表は<b>最初に 9 工程で作り上げたときの数</b>です。
+そのあとに足した機能 (手形・でんさいの期日管理、明細の横断検索、
+会社のデータベース作成、BI 画面と帳票の表示レイアウト、EB データ取込、テーブルの負荷と使用状況) のぶんは含みません。
+いまの全量は 1-3 の表のとおりです。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="s5"><span class="stepbadge">工程 0</span> 何で作るか決める</h2>
+
+<h3>0-1. 決めたこと</h3>
+
+<table>
+<tr><th style="width:190px">どこ</th><th style="width:190px">選んだもの</th><th>なぜ</th></tr>
+<tr><td>データベース</td><td><b>SQL Server</b></td>
+  <td><b>選ぶ余地なし。</b>既存のシステムと同じデータを使うのが目的だから</td></tr>
+<tr><td>サーバー</td><td><b>Node.js</b></td>
+  <td>画面と<b>同じ言語 (JavaScript) で書ける</b>。
+      覚えることが半分で済む</td></tr>
+<tr><td>サーバーの受け口</td><td><b>Express</b></td>
+  <td>この用途では事実上の標準。情報が多く、困ったときに調べやすい</td></tr>
+<tr><td>画面</td><td><b>React</b></td>
+  <td>「状態を書けば見た目が追従する」形。<b>58 画面あっても書き方が乱れにくい</b></td></tr>
+<tr><td>画面の組み立て</td><td><b>Vite</b></td>
+  <td>速い。設定がほぼ要らない</td></tr>
+<tr><td>接続の部品</td><td><b>odbc</b></td>
+  <td><b>これは苦労しました。</b>次項</td></tr>
+</table>
+
+<h3>0-2. 接続の部品選びで 3 回やり直した</h3>
+
+<table>
+<tr><th style="width:60px">回</th><th style="width:190px">試したもの</th><th>結果</th></tr>
+<tr><td>1</td><td><code>mssql</code></td>
+  <td><b>接続が返ってこない。</b>エラーも出ず、ただ止まる。
+      SQL Server 用として最も有名なものだが、Node.js 24 では動かなかった</td></tr>
+<tr><td>2</td><td><code>msnodesqlv8</code></td><td>同じく応答なし</td></tr>
+<tr><td>3</td><td><b><code>odbc</code></b></td>
+  <td><b>動いた。</b>ただし後述のクセがいくつかある</td></tr>
+</table>
+
+<div class="note"><b>素人の方へ : これは珍しいことではありません</b>
+「有名なものを選べば安心」とは限りません。<b>版の組み合わせ</b>で動かないことは普通に起きます。<br>
+だから<b>工程 2 (つなぐ) を最初にやる</b>のが鉄則です。
+画面から作り始めて、最後につなごうとして動かなかったら、すべてが無駄になります。
+</div>
+
+<h3>0-3. 部品は 3 つだけに絞った</h3>
+
+<p>
+外部の部品 (＝他人が作ったプログラムを借りること) は、<b>少ないほど安全</b>です。
+</p>
+
+<table>
+<tr><th style="width:190px">使った部品</th><th>用途</th></tr>
+<tr><td><code>express</code></td><td>HTTP の受け口</td></tr>
+<tr><td><code>cookie-parser</code></td><td>ログイン札の読み取り</td></tr>
+<tr><td><code>odbc</code></td><td>データベース接続</td></tr>
+</table>
+
+<p>次のものは、<b>借りずに自分で書きました</b>。</p>
+
+<table>
+<tr><th style="width:230px">機能</th><th>自分で書いた理由</th></tr>
+<tr><td>メール送信</td><td>使うのは通知だけ。<b>80 行で足りた</b></td></tr>
+<tr><td>CSV の書き出し</td><td>同じく。区切りと囲みの決まりだけ</td></tr>
+<tr><td>Shift_JIS への変換</td>
+  <td>銀行データで使う文字は<b>半角だけ</b>。全文字に対応する部品は要らない</td></tr>
+<tr><td>Microsoft アカウントでのサインイン</td>
+  <td>認証の部品は<b>大きく、更新も頻繁</b>。標準機能だけで 300 行に収まった</td></tr>
+</table>
+
+<div class="warn"><b>部品を増やすと、こうなります</b>
+部品はそれぞれ<b>別の部品を呼びます</b>。1 つ入れたつもりが 200 個入ることも珍しくありません。<br>
+そのどれか 1 つに問題が見つかると、<b>入れ替えが必要になります</b>。
+このシステムは全部で <b>3 部品・11 MB</b> に収まっています。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s6"><span class="stepbadge">工程 1</span> フォルダを作る</h2>
+
+<div class="lead">
+<p>
+<b>ここが、この本でいちばん大事な章です。</b>
+フォルダの分け方＝そのシステムの設計そのものだからです。
+</p>
+</div>
+
+<h3>1-1. まず大きく 2 つに割る</h3>
+
+<pre>workflow-kikan-web/
+├── <b>server/</b>    ← サーバー側 (考える・覚える)
+└── <b>web/</b>       ← 画面側 (見る・触る)</pre>
+
+<table>
+<tr><th style="width:230px">なぜ分けるのか</th><th>内容</th></tr>
+<tr><td><b>動く場所が違う</b></td>
+  <td><code>server</code> は会社のサーバーで動く。<code>web</code> は<b>利用者のブラウザ</b>で動く</td></tr>
+<tr><td><b>見せてよいものが違う</b></td>
+  <td><code>web</code> の中身は<b>利用者が全部見られます。</b>
+      パスワードや接続先を書いてはいけない。
+      分けておけば、うっかり混ざりません</td></tr>
+<tr><td><b>組み立て方が違う</b></td>
+  <td><code>web</code> は組み立て (ビルド) が要る。<code>server</code> はそのまま動く</td></tr>
+</table>
+
+<h3>1-2. server の中を 4 つに割る</h3>
+
+<pre>server/src/
+├── index.js        ← 入口。ここから全部が始まる
+├── config.js       ← 設定の読み取り
+├── db-setup.js     ← データベースを作る道具
+│
+├── <b>db/</b>            ← ① データベースと話す        (4 本)
+├── <b>lib/</b>           ← ② 共通の道具               (13 本)
+├── <b>services/</b>      ← ③ 業務のルール             (58 本)
+└── <b>routes/</b>        ← ④ 受け口                   (23 本)</pre>
+
+<div class="layerstack">
+  <div class="layer l4"><b>routes/</b> — 受け口<span>「誰が」「何を頼んだか」を確かめて、取り次ぐ</span></div>
+  <div class="layerdown">▼ 呼ぶ</div>
+  <div class="layer l3"><b>services/</b> — 業務のルール<span>「消費税はいくら」「この状態なら出せる」</span></div>
+  <div class="layerdown">▼ 呼ぶ</div>
+  <div class="layer l2"><b>db/</b> — データベースと話す<span>SQL を実行して、値を返す</span></div>
+  <div class="layerdown">▼</div>
+  <div class="layer l1"><b>SQL Server</b></div>
+</div>
+
+<div class="warn"><b>守る決まりは 1 つだけ : 呼ぶ向きは、上から下だけ</b>
+<code>routes</code> は <code>services</code> を呼んでよい。<br>
+<code>services</code> は <code>db</code> を呼んでよい。<br>
+<b>逆はしない。</b><code>services</code> が <code>routes</code> を呼ぶようなことは、絶対にしません。<br><br>
+これを守ると、<b>下の層だけを取り出してテストできます</b>。
+守らないと、絡まって手が付けられなくなります。
+</div>
+
+<h3>1-3. web の中を 4 つに割る</h3>
+
+<pre>web/src/
+├── main.jsx        ← 入口
+├── App.jsx         ← 骨組み (上部バー・左メニュー)
+├── features.js     ← どのメニューでどの画面を開くか
+├── styles.css      ← 見た目
+│
+├── <b>api/</b>           ← ① サーバーとのやり取り      (2 本)
+├── <b>components/</b>    ← ② 共通の部品               (14 本)
+├── <b>lib/</b>           ← ③ 小さな道具               (6 本)
+└── <b>views/</b>         ← ④ 画面そのもの             (66 本)</pre>
+
+<table>
+<tr><th style="width:190px">フォルダ</th><th>入れるもの</th><th>入れないもの</th></tr>
+<tr><td><code>api/</code></td><td>サーバーに頼む処理。ログイン状態の保持</td>
+  <td><b>業務の判断</b></td></tr>
+<tr><td><code>components/</code></td>
+  <td><b>2 つ以上の画面で使うもの。</b>入力欄・一覧表・タブ</td>
+  <td>1 つの画面でしか使わないもの</td></tr>
+<tr><td><code>lib/</code></td><td>金額の書き方、日付の書き方、CSV</td><td>画面の部品</td></tr>
+<tr><td><code>views/</code></td><td><b>1 画面 = 1 ファイル。</b>例外なし</td>
+  <td>他の画面から使うもの (それは <code>components/</code> へ)</td></tr>
+</table>
+
+<h3>1-4. 残りのフォルダ</h3>
+
+<pre>workflow-kikan-web/
+├── <b>db/</b>          データベースの設計図 (*.sql) — 7 本
+├── <b>tests/</b>       テスト — 8 本
+├── <b>docs/</b>        説明書 — 3 本
+├── <b>installer/</b>   導入の道具 — 6 本
+├── install.cmd     導入する
+└── start.cmd       起動する</pre>
+
+<h3>1-5. 迷ったときの決め方</h3>
+
+<table>
+<tr><th style="width:280px">迷い</th><th>決め方</th></tr>
+<tr><td>「この処理はどこに書く?」</td>
+  <td><b>下から順に考える。</b>データベースの話なら <code>db/</code>、
+      業務のルールなら <code>services/</code>、
+      受け取り方の話なら <code>routes/</code>、見た目なら <code>views/</code></td></tr>
+<tr><td>「2 か所で使いたい」</td>
+  <td><b>2 回目に必要になったときに</b>共通の場所へ移す。
+      先回りして共通化すると、たいてい形が合わなくなります</td></tr>
+<tr><td>「ファイルが大きくなった」</td>
+  <td>400 行を超えたら中身を見直す。<b>ただし分ければよいとは限りません。</b>
+      1 つの業務なら 1 ファイルのままが読みやすいこともあります</td></tr>
+<tr><td>「名前が思いつかない」</td>
+  <td><b>それは役割が決まっていない証拠です。</b>
+      名前が付かないものは、たいてい 2 つの仕事をしています</td></tr>
+</table>
+
+<div class="ok"><b>この分け方の効果</b>
+「経費精算の消費税がおかしい」と言われたとき、<b>見る場所は 1 か所</b>です
+(<code>services/tax.js</code>)。<br>
+「一覧の列を増やしたい」なら <code>views/</code> の 1 本。<br>
+<b>どこを見ればよいか、迷わない。</b>これがフォルダを分ける目的のすべてです。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7"><span class="stepbadge">工程 2</span> データベースにつなぐ</h2>
+
+<div class="lead">
+<p>
+<b>最初にやる工程で、最大の難所です。</b>
+ここが動けば、残りは必ず作れます。
+</p>
+</div>
+
+<h3>2-1. 最初の目標</h3>
+
+<div class="goal">画面も何も無くてよいので、<b>「利用者が 9 人います」と画面に出す</b>。これだけ。</div>
+
+<h3>2-2. つまずき① 接続先の書き方</h3>
+
+<div class="warn"><b><code>.\SQLEXPRESS</code> と書いても、つながりません</b>
+Windows アプリ版では、この書き方でそのままつながります。<br>
+ところが <code>odbc</code> でこう書くと、<b>1 分ほど固まってから「ログイン タイムアウト」</b>で終わります。
+</div>
+
+<p>
+理由は、<b>接続の方法が複数あり、遅い方から試してしまう</b>からです。
+</p>
+
+<table>
+<tr><th style="width:230px">つなぎ方</th><th>結果</th></tr>
+<tr><td>名前付きパイプ</td><td>この環境では使えない。<b>でも先に試される</b> → 待たされる</td></tr>
+<tr><td><b>TCP (ポート番号を指定)</b></td><td>つながる</td></tr>
+</table>
+
+<p>
+そこで、<b>ポート番号を自分で調べて</b>から渡すことにしました。
+</p>
+
+<pre><span class="c">// server/src/db/server-address.js がやっていること</span>
+
+<span class="c">// ① Windows のレジストリ (＝設定の記録簿) を読む</span>
+HKLM\SOFTWARE\Microsoft\Microsoft SQL Server\<b>MSSQL16.SQLEXPRESS</b>\MSSQLServer\SuperSocketNetLib\Tcp\IPAll
+    → TcpDynamicPorts = <b>60388</b>
+
+<span class="c">// ② 接続先を書き直す</span>
+.\SQLEXPRESS  →  <b>tcp:localhost,60388</b></pre>
+
+<table>
+<tr><th style="width:230px">場合</th><th>やり方</th></tr>
+<tr><td>同じ PC の SQL Server</td><td><b>レジストリから読む</b> (上記)</td></tr>
+<tr><td>別の PC の SQL Server</td>
+  <td>レジストリは読めない。<b>SQL Server Browser</b> という案内係に聞く</td></tr>
+<tr><td>ポートが固定されている</td><td>設定に <code>tcp:SRV01,1433</code> と直接書けばよい</td></tr>
+</table>
+
+<h3>2-3. つまずき② 値の書き方が違う</h3>
+
+<div class="warn"><b>SQL の書き方が、そのままでは通りません</b>
+既存のシステムの SQL は <code>WHERE Id = @Id</code> と書かれています。<br>
+ところが <code>odbc</code> は <b><code>WHERE Id = ?</code> という書き方しか受け付けません</b>
+(名前ではなく、<b>順番</b>で値を渡す方式)。
+</div>
+
+<p>
+SQL を全部書き換えるのは、<b>数百か所の手作業になり、必ず間違えます</b>。
+そこで<b>実行の直前に自動で変換する</b>ことにしました。
+</p>
+
+<pre><span class="c">// server/src/db/database.js の bind() がやること</span>
+
+入力 : SELECT * FROM t WHERE A = <b>@Id</b> AND B = <b>@Id</b>
+出力 : SELECT * FROM t WHERE A = <b>?</b>   AND B = <b>?</b>     値 : [ 1, 1 ]</pre>
+
+<p>ただし、単純に置き換えると壊れる場所が 3 つありました。</p>
+
+<table>
+<tr><th style="width:250px">壊れる場所</th><th>どうしたか</th></tr>
+<tr><td><b>文字列の中の <code>@</code></b><br>
+  <code>'担当は @yamada です'</code></td>
+  <td>引用符の中は<b>いっさい触らない</b></td></tr>
+<tr><td><b>コメントの中の <code>@</code></b></td><td>同じく触らない</td></tr>
+<tr><td><b><code>@@ROWCOUNT</code></b><br>(SQL Server が用意している特別な値)</td>
+  <td><b>実際に不具合が出ました。</b>
+      <code>@</code> ＋ <code>@ROWCOUNT</code> と読んでしまい、
+      「値が渡されていません」で落ちていました。<br>
+      いまは <code>@@</code> で始まるものは<b>名前ごとそのまま通します</b></td></tr>
+</table>
+
+<h3>2-4. つまずき③ 返ってくる値の型</h3>
+
+<div class="warn"><b><code>"0"</code> が「はい」になってしまう</b>
+データベースの「はい / いいえ」の欄は、<code>odbc</code> では
+<b><code>"1"</code> / <code>"0"</code> という<b>文字</b></b>で返ってきます。<br>
+JavaScript では<b>「空でない文字はすべて真」</b>なので、
+<code>"0"</code> つまり「いいえ」が<b>「はい」と判定されます</b>。<br>
+無効にした利用者が有効に見える、といった形で現れます。
+</div>
+
+<p>
+対策は<b>例外なく通す関数を 1 つ作ること</b>でした。
+</p>
+
+<pre><span class="c">// server/src/db/values.js</span>
+
+bool(v)      <span class="c">// "1" / "0" / 1 / 0 / true / false → 本物の true / false</span>
+int(v)       <span class="c">// 文字 → 整数</span>
+num(v)       <span class="c">// 文字 → 数 (金額)</span>
+text(v)      <span class="c">// null → 空文字</span>
+dateOnly(v)  <span class="c">// 日時 → "2026-09-16"</span></pre>
+
+<div class="ok"><b>決まりごと</b>
+<b>データベースから取った値は、必ずこのどれかを通してから使う。</b>
+例外を 1 つ作ると、そこが必ずバグになります。
+</div>
+
+<h3>2-5. db フォルダの 4 本</h3>
+
+<table class="files">
+<tr><th style="width:230px">ファイル</th><th class="num" style="width:70px">行</th><th>役割</th><th style="width:230px">主な公開名</th></tr>
+<tr><td><code>companies.js</code></td><td class="num">109</td><td>グループ会社。統制データベース (m_company) だけを見る。 業務データは会社ごとに別のデータベースにあるため、 「どの会社が、どのサーバーの、どのデータベースを使うか」をここで解決する。 C# 版の CompanyService に対応する。</td><td class="mem">control / listCompanies / listAllCompanies / getCompany / getParent / listSelectableCompanies / dbFor ほか 2</td></tr>
+<tr><td><code>database.js</code></td><td class="num">317</td><td>データベースアクセス。 C# 版の ExpenseAccounting.Core/Data/Database.cs に対応する。 SQL は C# 版から持ってくるため、`@Name` 形式の名前付きパラメーターを そのまま書けるようにしてある (ODBC は `?` の位置指定しか扱えないため、 ここで並べ替える)。</td><td class="mem">Db / connectionString / closeAllPools / bind / toSqlDateTime / toSqlDate / describeOdbcError ほか 8</td></tr>
+<tr><td><code>server-address.js</code></td><td class="num">104</td><td>SQL Server の接続先 (`.\SQLEXPRESS` のような表記) を、 ODBC ドライバーが確実につながる `tcp:ホスト,ポート` の形へ直す。 名前付きインスタンスをそのまま渡すと、ドライバーは名前付きパイプを先に試す。 既定の構成では失敗して「ログイン タイムアウト」になるため、 ローカルのインスタンスはレジストリから TCP ポートを読んで明示する。</td><td class="mem">toOdbcServer</td></tr>
+<tr><td><code>values.js</code></td><td class="num">114</td><td>取り出した列の値をそろえる。 ODBC は型をそのままの形では返さない。 BIT → &quot;1&quot; / &quot;0&quot; の文字列 ← そのまま真偽値として使うと 0 が真になる DATE → &quot;2026-04-30&quot; の文字列 DATETIME2 → &quot;2026-09-15 16:10:56&quot; の文字列 VARBINARY → ArrayBuffer DECIMAL → 数値 ここを一か所に集め、各サービスは必ずこの関数を通して読む。</td><td class="mem">str / text / num / numOrNull / int / intOrNull / bool ほか 7</td></tr>
+</table>
+
+<div class="note"><b>4 本しかありません</b>
+データベースとの会話は、<b>この 4 本だけ</b>が知っています。
+残りの 163 ファイルは「<code>db.query(SQL, 値)</code> と呼ぶ」だけを知っていればよい。<br>
+もし将来 PostgreSQL に変えることになっても、<b>直すのはこの 4 本です。</b>
+</div>
+
+<h3>2-6. この工程の成果</h3>
+
+<pre>$ node src/db-setup.js --status
+
+[状態]
+  OK   C001 サンプル空調設備株式会社 → ExpenseAccountingDb
+  OK   すべて揃っています。</pre>
+
+<p>ここまで来れば、<b>山は越えています。</b></p>
+
+<!-- ============================================================ -->
+<h2 id="s8"><span class="stepbadge">工程 3</span> HTTP で返す</h2>
+
+<h3>3-1. 最初の目標</h3>
+
+<div class="goal">ブラウザで <code>http://localhost:5180/api/health</code> を開くと、
+<code>{"ok":true}</code> と出る。</div>
+
+<h3>3-2. 入口のファイル</h3>
+
+<p>
+<code>server/src/index.js</code> は<b>上から順に、通る順番どおり</b>に書いてあります。
+</p>
+
+<pre><b>const</b> app = express();                          <span class="c">// ① 受け口を用意する</span>
+
+app.use(express.json());                        <span class="c">// ② 届いた JSON を読めるようにする</span>
+app.use(cookieParser());                        <span class="c">// ③ ログイン札を読めるようにする</span>
+
+app.use('/api/auth',   authRouter);             <span class="c">// ④ 受け口を並べる (20 本)</span>
+app.use('/api/master', masterRouter);
+…
+
+app.use(express.static(webDist));               <span class="c">// ⑤ 組み立て済みの画面を配る</span>
+app.get(/^(?!\/api\/).*/, (_req, res) =&gt; {      <span class="c">// ⑥ それ以外は画面の入口を返す</span>
+  res.sendFile(path.join(webDist, 'index.html'));
+});
+
+app.use((err, req, res, _next) =&gt; { … });       <span class="c">// ⑦ 失敗したときの受け皿</span>
+
+app.listen(config.port);                        <span class="c">// ⑧ 待ち受け開始</span></pre>
+
+<div class="warn"><b>この順番には意味があります</b>
+Express は<b>上から順に当てはめて、最初に合ったものを使います</b>。<br>
+⑤⑥ を ④ より先に書くと、<b><code>/api/…</code> への依頼まで画面が返ってしまいます。</b>
+API がまったく動かなくなり、原因も分かりにくい。<b>並べる順は必ず「細かいものが先」です。</b>
+</div>
+
+<h3>3-3. 受け口 1 本の形</h3>
+
+<pre>expenseRouter.get('/:id', handler(<b>async</b> (req, res) =&gt; {
+  <b>const</b> r = <b>await</b> req.ctx.expense.get(Number(req.params.id));
+  <b>if</b> (!r) <b>throw new</b> BusinessError('対象の申請が見つかりません。', 404);
+  res.json(r);
+}));</pre>
+
+<table class="lineby">
+<tr><td class="code"><code>'/:id'</code></td>
+  <td><code>/api/expense/<b>123</b></code> の <b>123</b> の部分を受け取る、という書き方</td></tr>
+<tr><td class="code"><code>Number(...)</code></td>
+  <td>URL から来るものは<b>すべて文字</b>。数として使うなら必ず直す</td></tr>
+<tr><td class="code"><code>BusinessError</code></td>
+  <td><b>利用者に見せてよいエラー。</b>これで投げたものだけが、そのまま画面に出ます。
+      それ以外は「処理中に問題が起きました」という一般的な文言になり、
+      詳細はサーバー側の記録にだけ残ります</td></tr>
+</table>
+
+<div class="note"><b>エラーを 2 種類に分ける</b>
+<b>① 利用者の操作の問題</b>（「もう承認済みです」）→ そのまま見せる<br>
+<b>② プログラムの問題</b>（「データベースに繋がりません」）→ <b>見せない</b><br><br>
+②を見せると、システムの内部構造が外から分かってしまいます。
+この線引きを最初に決めておくと、あとで全部書き直さずに済みます。
+</div>
+
+<h3>3-4. 起動まわりのファイル</h3>
+
+<table class="files">
+<tr><th style="width:230px">ファイル</th><th class="num" style="width:70px">行</th><th>役割</th><th style="width:230px">主な公開名</th></tr>
+<tr><td><code>config.js</code></td><td class="num">132</td><td>サーバーの設定。実行フォルダの config.json を読む。 無ければ既定値で動く (C# 版と同じデータベースを見る)。</td><td class="mem">serverRoot / config</td></tr>
+<tr><td><code>db-setup.js</code></td><td class="num">340</td><td>データベースの作成。C# 版の ExpenseAccounting.DbSetup に対応する。 node src/db-setup.js --status 今の状態を調べるだけ (作らない) node src/db-setup.js 統制データベースと、会社ごとのデータベースを作る node src/db-setup.js --force 既にあっても作り直す (データは消えます) 終了コード : 0 = 使える / 2 = SQL Server へ接続できない / 3 = まだ作られていない スクリプトは db フォルダの *.sql をそのまま流す。</td><td class="mem"></td></tr>
+<tr><td><code>index.js</code></td><td class="num">161</td><td>ワークフロー型基幹システム (ブラウザ版) のサーバー。 画面は React、データは C# 版と同じ SQL Server を読み書きする。 会社ごとにデータベースが分かれる構成もそのまま引き継ぐ。</td><td class="mem"></td></tr>
+</table>
+
+<h3>3-5. 共通の道具</h3>
+
+<table class="files">
+<tr><th style="width:230px">ファイル</th><th class="num" style="width:70px">行</th><th>役割</th><th style="width:230px">主な公開名</th></tr>
+<tr><td><code>codes.js</code></td><td class="num">1,213</td><td>コード値の定義。 C# 版の Models/Enums.cs から機械的に生成している。 DB の CHECK 制約と一致させること。手で書き換えない。 生成元 : src/ExpenseAccounting.Core/Models/Enums.cs</td><td class="mem">RoleEmployee / RoleManager / RoleAccounting / RoleExecutive / RoleAdmin / ReqDraft / ReqPending ほか 488</td></tr>
+<tr><td><code>dates.js</code></td><td class="num">91</td><td>日付の計算。 業務の日付は `yyyy-MM-dd` の文字列で持ち回る。 Date に直すときは必ず時刻を付けてローカル時刻として読む (`new Date(&#x27;2026-09-15&#x27;)` は UTC 扱いになり、日本時間では前日になる)。</td><td class="mem">iso / parse / addDays / addMonths / daysInMonth / startOfMonth / endOfMonth ほか 3</td></tr>
+<tr><td><code>errors.js</code></td><td class="num">46</td><td>業務上の理由で止めるときの例外。 C# 版の BusinessException に対応する。 これで投げたものだけが、画面にそのまま出してよいメッセージとして扱われる。 それ以外の例外は「想定外」として、利用者には一般的な文言を返す。</td><td class="mem">BusinessError / invalid / unauthorized / forbidden / notFound / conflict / ensure ほか 1</td></tr>
+<tr><td><code>http.js</code></td><td class="num">86</td><td>ルートを書くための共通部品。</td><td class="mem">handler / requireLogin / requireAccounting / requireAdmin / requireParentCompany / qNum / qStr ほか 1</td></tr>
+<tr><td><code>mail.js</code></td><td class="num">209</td><td>SMTP によるメール送信。C# 版の MailNotifier に対応する。 EDI 連携の失敗通知にしか使わないため、外部の依存を増やさず node 標準の net / tls だけで必要最小限の手順を実装している (EHLO → STARTTLS または暗黙 TLS → AUTH LOGIN → MAIL/RCPT/DATA)。 設定が未完了でも送信に失敗しても例外は投げず、結果を返すだけにする。 通知が届かないことで取込処理そのものを止めないため。</td><td class="mem">MailNotifier / splitAddresses / constructor / send / attach / expect / command</td></tr>
+<tr><td><code>oidc.js</code></td><td class="num">300</td><td>OpenID Connect (Microsoft Entra ID)。 認可コードフロー + PKCE で、サインインした本人の識別情報だけを受け取る。 Microsoft Graph は呼ばないため、要求するスコープは openid profile email だけで、 アクセストークンは使わない (受け取っても捨てる)。 追加の部品は使わない。fetch と node:crypto だけで書いてある。 利用者の突き合わせは services/auth.js の loginWithEntra が行う。 ここは「Entra ID が本人だと言っていること」を確かめるところまでを受け持つ。</td><td class="mem">newSecret / getDiscovery / buildAuthUrl / exchangeCode / verifyIdToken / buildLogoutUrl / clearCache ほか 1</td></tr>
+<tr><td><code>sessions.js</code></td><td class="num">94</td><td>ログイン状態の保持。 ブラウザには推測できない ID だけを httpOnly の Cookie で渡し、 中身はサーバー側に持つ。ブラウザ側に利用者 ID やロールを持たせない (持たせると書き換えられるため)。 サーバーを再起動するとログインし直しになる。 業務データは SQL Server にあるため、失われるのはログイン状態だけ。</td><td class="mem">COOKIE_NAME / create / get / setCompany / setUser / destroy / cookieOptions ほか 1</td></tr>
+<tr><td><code>tax-codes.js</code></td><td class="num">87</td><td>税務申告と税区分で使うコード値。C# 版の TaxCodes に対応する。</td><td class="mem">MethodGeneral / MethodSimple / ReturnConsumption / ReturnCorporate / ReturnDraft / ReturnFixed / AdjustAdd ほか 19</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s9"><span class="stepbadge">工程 4</span> ブラウザに出す</h2>
+
+<h3>4-1. 最初の目標</h3>
+
+<div class="goal">利用者の一覧が、画面に表で出る。<b>見た目は後回し。</b></div>
+
+<h3>4-2. 「組み立て」が要る理由</h3>
+
+<p>
+画面側は、書いたものがそのままブラウザで動くわけではありません。
+<b>組み立て (ビルド)</b> という変換を挟みます。
+</p>
+
+<table>
+<tr><th style="width:230px">書いたもの</th><th>ブラウザが読めるもの</th></tr>
+<tr><td>66 本 + 部品、計 90 ファイル</td><td><b>1 つにまとめた JavaScript</b> (288 KB)</td></tr>
+<tr><td><code>&lt;DataGrid rows={data} /&gt;</code> という書き方</td>
+  <td>ブラウザが分かる普通の JavaScript</td></tr>
+<tr><td>読みやすい変数名・コメント</td><td><b>短い名前に圧縮</b>。コメントは削除</td></tr>
+</table>
+
+<p>この変換を <b>Vite</b> がやります。呼び出しは 1 行です。</p>
+
+<pre>npm run build   <span class="c">→ web/dist/ に、配るためのファイル一式ができる</span></pre>
+
+<h3>4-3. 開発中は 2 つ動かす</h3>
+
+<div class="flow2">
+  <div class="col">
+    <div class="colhead">開発中</div>
+    <div class="box">ブラウザ<span>localhost:<b>5181</b></span></div>
+    <div class="arrowd">▼ 画面は Vite が直接配る</div>
+    <div class="box">Vite<span>直したら即反映</span></div>
+    <div class="arrowd">▼ /api だけ転送</div>
+    <div class="box">Node.js<span>localhost:5180</span></div>
+  </div>
+  <div class="col">
+    <div class="colhead">できあがり</div>
+    <div class="box">ブラウザ<span>localhost:<b>5180</b></span></div>
+    <div class="arrowd">▼ 全部ここが返す</div>
+    <div class="box">Node.js<span>画面も API も</span></div>
+    <div class="arrowd">▼</div>
+    <div class="box db">SQL Server</div>
+  </div>
+</div>
+
+<p>
+開発中だけポートが 2 つになるのは、<b>画面を直した瞬間に反映させる</b>ためです。
+<code>vite.config.js</code> の数行でそう設定しています。
+</p>
+
+<pre>server: {
+  port: 5181,
+  proxy: { '/api': { target: 'http://localhost:5180' } },  <span class="c">// API だけ転送</span>
+}</pre>
+
+<h3>4-4. 土台になった 8 本</h3>
+
+<p>
+<b>この 8 本で、58 画面すべての書き方が決まりました。</b>
+</p>
+
+<table>
+<tr><th style="width:230px">ファイル</th><th>役割</th></tr>
+<tr><td><code>main.jsx</code></td><td>入口。ここから始まる (10 行)</td></tr>
+<tr><td><code>App.jsx</code></td><td>骨組み。上部バー・左メニュー・本体の枠</td></tr>
+<tr><td><code>features.js</code></td><td><b>メニューのキーと画面の対応表。</b>1 行 = 1 画面</td></tr>
+<tr><td><code>api/client.js</code></td><td>サーバーに頼む処理。<b>ここしか通らない</b></td></tr>
+<tr><td><code>api/session.jsx</code></td><td>ログイン状態を画面全体で共有する</td></tr>
+<tr><td><b><code>components/ui.jsx</code></b></td>
+  <td><b>共通部品 20 個。</b>入力欄・一覧表・タブ・見出し</td></tr>
+<tr><td><b><code>lib/useAsync.js</code></b></td>
+  <td><b>読み込みの決まり文句。</b>全画面が使う</td></tr>
+<tr><td><code>styles.css</code></td><td>見た目</td></tr>
+</table>
+
+<h3>4-5. <code>api/client.js</code> — 通り道を 1 本に絞る</h3>
+
+<pre><b>async function</b> request(method, path, body) {
+  <b>const</b> res = <b>await</b> fetch(path, { method, body: JSON.stringify(body),
+                                 credentials: 'same-origin' });  <span class="c">// ログイン札を付ける</span>
+
+  <b>if</b> (!res.ok) {
+    <span class="c">// サーバーが返した { error: "…" } を、そのままエラーの文言にする</span>
+    <b>throw new</b> ApiError(payload?.error ?? `処理に失敗しました (${res.status})`, res.status, payload);
+  }
+  <b>return</b> payload;
+}
+
+<b>export const</b> api = {
+  get:  (path)       =&gt; request('GET', path),
+  post: (path, body) =&gt; request('POST', path, body ?? {}),
+  put:  (path, body) =&gt; request('PUT',  path, body ?? {}),
+  del:  (path)       =&gt; request('DELETE', path),
+};</pre>
+
+<div class="ok"><b>ここを 1 本にしておく効果</b>
+<b>「エラーの見せ方」を変えたくなったとき、直すのはこのファイルだけ。</b><br>
+もし各画面が自分で <code>fetch</code> を書いていたら、58 か所を直すことになります。
+</div>
+
+<h3>4-6. <code>lib/useAsync.js</code> — 読み込みの決まり文句</h3>
+
+<p>
+どの画面も「開いたら読む・操作したら読み直す」をします。
+<b>それを 1 つにまとめたものです。</b>
+</p>
+
+<pre><span class="c">// 使う側 (どの画面も、この 1 行だけ)</span>
+<b>const</b> { data, error, loading, reload } = useAsync(() =&gt; api.get('/api/expense'), []);</pre>
+
+<table class="lineby">
+<tr><td class="code"><code>data</code></td><td>取れたもの (まだなら <code>null</code>)</td></tr>
+<tr><td class="code"><code>error</code></td><td>失敗したときの文言 (無ければ空)</td></tr>
+<tr><td class="code"><code>loading</code></td><td>読み込み中かどうか</td></tr>
+<tr><td class="code"><code>reload</code></td><td>もう一度読み直す</td></tr>
+</table>
+
+<div class="warn"><b>中には、地味だが大事な工夫が入っています</b>
+検索条件を続けて変えると、<b>2 回目の応答が 1 回目より先に返ってくることがあります。</b>
+そのままだと<b>古い結果が新しい結果を上書き</b>してしまい、
+「検索したのに前の結果が出る」という不可解な動きになります。<br>
+そこで<b>読み込みに番号を振り、自分が最新でなければ結果を捨てます。</b>
+</div>
+
+<h3>4-7. <code>components/ui.jsx</code> — 見た目をそろえる 20 個</h3>
+
+<table class="files">
+<tr><th style="width:230px">ファイル</th><th class="num" style="width:70px">行</th><th>役割</th><th style="width:230px">主な公開名</th></tr>
+<tr><td><code>Chart.jsx</code></td><td class="num">229</td><td>グラフ。 経営ダッシュボードで使う棒・折れ線・円の 3 種類だけを、 素の SVG で描く。外部のグラフ部品を入れると読み込みが重くなるうえ、 配色も業務画面から浮くため、必要な分だけここに持つ。 数字そのものは必ず表と併記する前提で、グラフは傾向をつかむ用途に絞る。</td><td class="mem">BarChart / PieChart / Legend</td></tr>
+<tr><td><code>ExpenseDetail.jsx</code></td><td class="num">115</td><td>経費申請の内容表示。 一覧・承認待ちの両方から使うため、部品として切り出してある。</td><td class="mem">ExpenseDetail</td></tr>
+<tr><td><code>GeneralDetail.jsx</code></td><td class="num">82</td><td>汎用申請の内容表示。一覧と承認待ちの両方から使う。</td><td class="mem">GeneralDetail</td></tr>
+<tr><td><code>JournalEditor.jsx</code></td><td class="num">227</td><td>仕訳の入力。振替伝票の形に近づけて、借方・貸方を並べて入れる。 借方だけ・貸方だけの行を許すことで、複合仕訳 (n 対 m) をそのまま書ける。 差額は「差額を入れる」で最後の行に寄せられる。</td><td class="mem">JournalEditor</td></tr>
+<tr><td><code>LineEditor.jsx</code></td><td class="num">155</td><td>明細の入力表。 見積・発注・販売見積・請求など、どれも 「品名 / 数量 / 単価 / 税区分 …」の同じ形なので、 使う列を指定するだけで組めるようにしておく。 金額の計算はサーバー側で行う (端数処理を 1 か所に集めるため)。 ここは入力を受け取るだけで、amount は表示だけにとどめる。</td><td class="mem">LineEditor / Cell</td></tr>
+<tr><td><code>PeriodPicker.jsx</code></td><td class="num">63</td><td>帳票の「年度 + 期間」の絞り込み。 どの帳票でも同じ形にしたいので、状態の持ち方ごとここにまとめる。 年度の初期値はサーバーが持つ「いま開いている年度」に合わせる。</td><td class="mem">usePeriodFilter / PeriodPicker</td></tr>
+<tr><td><code>ui.jsx</code></td><td class="num">358</td><td>画面を組むための共通部品。 業務画面は「絞り込み → 一覧 → 明細 → 操作ボタン」の形の繰り返しなので、 その形をここで 1 つに決めておき、各画面は中身だけを書く。</td><td class="mem">PageHead / Card / Toolbar / Tabs / Field / TextInput / NumberInput ほか 16</td></tr>
+</table>
+
+<p>
+<b>画面を作る人が見た目を決めない</b>のが要点です。
+「入力欄がほしい」と思ったら <code>&lt;TextInput label="件名" … /&gt;</code> と書くだけ。
+幅も余白も色も、この 1 ファイルが決めています。
+</p>
+
+<table>
+<tr><th style="width:230px">部品</th><th>使うところ</th></tr>
+<tr><td><code>PageHead</code> <code>Card</code> <code>Toolbar</code> <code>Tabs</code></td><td>画面の枠</td></tr>
+<tr><td><code>TextInput</code> <code>NumberInput</code> <code>DateInput</code>
+  <code>Select</code> <code>CheckBox</code> <code>TextArea</code></td><td>入力</td></tr>
+<tr><td><b><code>DataGrid</code></b></td><td><b>一覧表。いちばん出番が多い</b></td></tr>
+<tr><td><code>StatusBadge</code> <code>Stat</code></td><td>状態の色分け・数値の見出し</td></tr>
+<tr><td><code>NoteBox</code> <code>WarnBox</code> <code>ErrorText</code> <code>Loading</code></td>
+  <td>案内・警告・エラー・読み込み中</td></tr>
+</table>
+
+<h3>4-8. 画面まわりのファイル</h3>
+
+<table class="files">
+<tr><th style="width:230px">ファイル</th><th class="num" style="width:70px">行</th><th>役割</th><th style="width:230px">主な公開名</th></tr>
+<tr><td><code>App.jsx</code></td><td class="num">150</td><td>画面の骨格。 上部に会社と利用者、左にメニュー、右に本体。 メニューはサーバーが返した機能の一覧から組み立てる (ロール・業態・親会社かどうかで出し分けるのはサーバー側の仕事)。</td><td class="mem">App / Root / Shell / TopBar / SideMenu / NotAllowed</td></tr>
+<tr><td><code>features.js</code></td><td class="num">106</td><td>機能キーと画面の対応。 メニューの並びと表示可否はサーバー (m_feature) が決める。 ここは「そのキーをどの画面で開くか」だけを持つ。 キーは C# 版と同じものを使っているため、両方の版で機能が 1 対 1 に対応する。</td><td class="mem">featureRoutes / pathOf</td></tr>
+<tr><td><code>main.jsx</code></td><td class="num">11</td><td>&mdash;</td><td class="mem"></td></tr>
+</table>
+<table class="files">
+<tr><th style="width:230px">ファイル</th><th class="num" style="width:70px">行</th><th>役割</th><th style="width:230px">主な公開名</th></tr>
+<tr><td><code>client.js</code></td><td class="num">69</td><td>サーバーとのやり取り。 認証は httpOnly の Cookie。ブラウザ側には利用者情報を持たせない。 サーバーが返すエラーは { error: &quot;...&quot; } の形で来るため、 ここで Error に変え、画面はその message をそのまま出せばよいようにする。</td><td class="mem">ApiError / api / qs / constructor</td></tr>
+<tr><td><code>session.jsx</code></td><td class="num">71</td><td>ログイン状態を画面全体で共有する。 ここが持つのは「サーバーが返した状態の写し」だけで、判断はサーバー側で行う。 画面はメニューの出し分けにしか使わない (隠しても操作の可否は変わらない)。</td><td class="mem">SessionProvider / useSession</td></tr>
+</table>
+<table class="files">
+<tr><th style="width:230px">ファイル</th><th class="num" style="width:70px">行</th><th>役割</th><th style="width:230px">主な公開名</th></tr>
+<tr><td><code>csv.js</code></td><td class="num">44</td><td>一覧を CSV で書き出す。 Excel でそのまま開けるよう UTF-8 の BOM を付ける (付けないと日本語が化ける)。</td><td class="mem">toCsv / downloadCsv</td></tr>
+<tr><td><code>format.js</code></td><td class="num">109</td><td>画面に出す値の書き方をここに集める。 会計の慣習にそろえる (負数は △、金額は 3 桁区切り、日付は yyyy/MM/dd)。</td><td class="mem">money / money0 / qty / percent / date / dateTime / isoDate ほか 5</td></tr>
+<tr><td><code>useAsync.js</code></td><td class="num">66</td><td>読み込みの決まり文句をまとめる。 画面はどれも「開いたら読む → 操作したら読み直す」の形なので、 その待ち・エラー・再読込をここで 1 つにしておく。</td><td class="mem">useAsync / useAction</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s10"><span class="stepbadge">工程 5</span> ログインを付ける</h2>
+
+<h3>5-1. 最初の目標</h3>
+
+<div class="goal">ログインしないと、どの画面も開けないようにする。</div>
+
+<h3>5-2. ログイン札のしくみ</h3>
+
+<div class="trip">
+  <div class="tripstep"><span class="n">1</span>
+    <b>利用者が ID とパスワードを送る</b></div>
+  <div class="tripstep"><span class="n">2</span>
+    <b>サーバーが照合する</b>
+    <span class="who">サーバー</span>
+    合っていたら、<b>推測できない長い文字列</b>を作る</div>
+  <div class="tripstep"><span class="n">3</span>
+    <b>その文字列だけをブラウザに渡す</b>
+    <span class="who">Cookie</span>
+    <b>誰なのか・何ができるかは渡さない</b></div>
+  <div class="tripstep"><span class="n">4</span>
+    <b>以降、ブラウザは毎回その札を自動で付けて送る</b></div>
+  <div class="tripstep"><span class="n">5</span>
+    <b>サーバーは札から「誰か」を思い出す</b>
+    <span class="who">サーバーのメモリ</span></div>
+</div>
+
+<div class="warn"><b>ブラウザに「あなたは管理者です」と渡してはいけません</b>
+Cookie の中身は<b>利用者が自由に書き換えられます。</b>
+役職や権限を書いて渡すと、<b>書き換えて管理者になれてしまいます。</b><br><br>
+だから渡すのは<b>意味を持たない札だけ。</b>
+「その札の持ち主は誰か」は<b>サーバー側だけが知っています。</b>
+</div>
+
+<table>
+<tr><th style="width:230px">札に付けた設定</th><th>意味</th></tr>
+<tr><td><code>httpOnly</code></td>
+  <td><b>画面側のプログラムから読めない。</b>
+      画面に不具合があっても札が盗まれない</td></tr>
+<tr><td><code>SameSite=Lax</code></td>
+  <td>他のサイトから勝手に使われないようにする</td></tr>
+<tr><td>有効時間 480 分</td><td>操作のたびに延びる</td></tr>
+</table>
+
+<h3>5-3. パスワードの保管</h3>
+
+<div class="warn"><b>パスワードは、そのままでは絶対に保存しません</b>
+データベースを見られたら全員分が漏れてしまうためです。
+</div>
+
+<table>
+<tr><th style="width:230px">やり方</th><th>内容</th></tr>
+<tr><td>方式</td><td><b>PBKDF2-HMAC-SHA256</b></td></tr>
+<tr><td>繰り返し</td><td><b>10 万回</b>。1 回では速すぎて総当たりされるため、わざと遅くする</td></tr>
+<tr><td>ソルト</td><td>利用者ごとに違う<b>16 バイトの値</b>を混ぜる。
+  <b>同じパスワードでも別の結果</b>になり、まとめて解読されない</td></tr>
+<tr><td>照合</td><td><b>時間差が出ない比べ方</b>を使う。
+  「何文字目まで合っていたか」が処理時間から推測されないように</td></tr>
+</table>
+
+<p>
+なお、これは<b>既存の Windows アプリ版と完全に同じ設定</b>にしてあります。
+そのため<b>同じ利用者・同じパスワードで、どちらからでも入れます。</b>
+</p>
+
+<h3>5-4. 全ての受け口に関門を置く</h3>
+
+<pre><span class="c">// 束の先頭に 1 行置くだけで、その束すべてにログインが要る</span>
+expenseRouter.use(<b>requireLogin</b>);
+
+<span class="c">// もっと絞りたいものには、個別に足す</span>
+masterRouter.get('/audit', <b>requireAdmin</b>, handler(…));</pre>
+
+<table>
+<tr><th style="width:230px">関門</th><th>通す条件</th></tr>
+<tr><td><code>requireLogin</code></td><td>ログインしていること</td></tr>
+<tr><td><code>requireAccounting</code></td><td>経理または管理者</td></tr>
+<tr><td><code>requireAdmin</code></td><td>管理者</td></tr>
+<tr><td><code>requireParentCompany</code></td><td>親会社で開いていること (連結決算など)</td></tr>
+</table>
+
+<div class="ok"><b>「束の先頭に置く」のが大事</b>
+1 本ずつ書くと、<b>いつか付け忘れます。</b>そしてその 1 本が穴になります。<br>
+先頭にまとめて置けば、あとから受け口を足しても<b>自動的に守られます。</b>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s11"><span class="stepbadge">工程 6</span> 業務を 1 本作る</h2>
+
+<div class="lead">
+<p>
+<b>ここで型を決めます。</b>この 1 本が、残り 56 本の手本になります。
+急がず、丁寧に作る工程です。
+</p>
+</div>
+
+<h3>6-1. 最初の目標</h3>
+
+<div class="goal">経費申請を作り、提出し、承認できる。</div>
+
+<h3>6-2. 更新処理の 6 段</h3>
+
+<p>
+<b>データを書き換える処理は、すべてこの順で書く</b>と決めました。
+</p>
+
+<table>
+<tr><th style="width:60px">段</th><th style="width:230px">やること</th><th>なぜ</th></tr>
+<tr><td class="stepn">1</td><td><b>読み直す</b></td>
+  <td>画面から送られてきた値は<b>信じない。</b>
+      画面を開いてから押すまでの間に、他の人が変えているかもしれない</td></tr>
+<tr><td class="stepn">2</td><td><b>権限を見る</b></td>
+  <td>「他人の申請を出そうとしていないか」</td></tr>
+<tr><td class="stepn">3</td><td><b>状態を見る</b></td>
+  <td>「もう提出済みではないか」</td></tr>
+<tr><td class="stepn">4</td><td><b>内容を確かめる</b></td>
+  <td>金額・日付・必須項目。<b>まとめて 1 回で伝える</b>
+      (1 つ直すたびに次のエラーが出るのは苦痛なので)</td></tr>
+<tr><td class="stepn">5</td><td><b>書く</b></td>
+  <td>番号を採り、行を入れ、状態を変える。<b>全部ひとまとめ</b>で</td></tr>
+<tr><td class="stepn">6</td><td><b>記録する</b></td>
+  <td>誰が・いつ・何をしたか</td></tr>
+</table>
+
+<h3>6-3. 「全部ひとまとめ」とは</h3>
+
+<div class="termbox">
+<b>トランザクション</b>とは —
+<b>「全部成功するか、全部なかったことにするか」のどちらかにする</b>仕組みです。<br><br>
+たとえば銀行の振込は「A から引く」「B に足す」の 2 つの作業です。
+<b>片方だけ成功したら大事故</b>になります。<br>
+ひとまとめにしておけば、途中で失敗したときに<b>自動で元に戻ります</b>。
+</div>
+
+<pre><b>await this</b>.db.transaction(<b>async</b> (tx) =&gt; {
+  <b>await</b> tx.execute('DELETE FROM t_approval_task WHERE …');   <span class="c">// ①</span>
+  <b>for</b> (<b>const</b> s <b>of</b> steps) {
+    <b>await</b> tx.execute('INSERT INTO t_approval_task …');        <span class="c">// ②</span>
+  }
+  <b>await</b> tx.execute('UPDATE t_expense_request SET Status = …'); <span class="c">// ③</span>
+});
+<span class="c">// ここまで来たら確定。途中で失敗したら ①②③ ぜんぶ無かったことになる</span></pre>
+
+<h3>6-4. 伝票番号をどう採るか</h3>
+
+<div class="warn"><b>2 人が同時に申請したら、同じ番号になりませんか</b>
+なります。<b>普通に作ると必ず起きます。</b><br>
+「いまの最大値を調べる」→「＋1 して登録する」と 2 手でやると、
+<b>その間に別の人が同じ値を読んでしまう</b>からです。
+</div>
+
+<p>
+対策は<b>「調べる」と「増やす」を 1 つの命令にまとめる</b>ことです。
+</p>
+
+<pre>MERGE dbo.t_number_sequence <b>WITH (HOLDLOCK)</b> AS t
+USING (SELECT @Key AS SequenceKey) AS s ON t.SequenceKey = s.SequenceKey
+WHEN MATCHED     THEN UPDATE SET LastNumber = t.LastNumber + 1
+WHEN NOT MATCHED THEN INSERT (SequenceKey, LastNumber) VALUES (@Key, 1)
+<b>OUTPUT INSERTED.LastNumber</b>;</pre>
+
+<table class="lineby">
+<tr><td class="code"><code>MERGE</code></td><td>「無ければ入れる、あれば増やす」を 1 文で</td></tr>
+<tr><td class="code"><b><code>WITH (HOLDLOCK)</code></b></td>
+  <td><b>この間、他の人を割り込ませない</b></td></tr>
+<tr><td class="code"><b><code>OUTPUT INSERTED</code></b></td>
+  <td><b>増やした結果をその場で返す。</b>
+      あとから読み直すと、その間にまた進んでいる可能性がある</td></tr>
+</table>
+
+<p>結果は <code>EXP-202609-0001</code> のような形になります。</p>
+
+<h3>6-5. 金額の計算で 1 円ずれた話</h3>
+
+<div class="warn"><b>JavaScript には「整数」がありません</b>
+すべての数が<b>小数として扱われます。</b>そのため、こうなります。<br><br>
+<code>1100 × 0.10 ÷ 1.10</code> ＝ <b><code>99.99999999999999</code></b>
+（正しくは ちょうど 100）<br><br>
+1 円未満を切り捨てると <b>99 円</b>。<b>1 円合わない請求書</b>ができあがります。
+</div>
+
+<p>対策は<b>「率を整数に直してから掛けて割る」</b>ことです。</p>
+
+<div class="side">
+<div class="sidecol">
+<div class="sidehead ng">✕ そのまま書くと</div>
+<pre>tax = amount * 0.10 / 1.10;
+<span class="c">// 1100 → 99.99999999999999</span></pre>
+</div>
+<div class="sidecol">
+<div class="sidehead ok2">○ 整数に直してから</div>
+<pre><b>const</b> r      = 0.10 * 10000;        <span class="c">// 1000</span>
+<b>const</b> sen    = amount * 100;        <span class="c">// 銭に</span>
+<b>const</b> taxSen = (sen * r) / (10000 + r);
+tax = roundYen(taxSen / 100);
+<span class="c">// 1100 → ちょうど 100</span></pre>
+</div>
+</div>
+
+<div class="note"><b>この不具合は、テストを書いたときに見つかりました</b>
+給与計算でも <code>100,000 × 1.021</code> が <code>102,099.99999999999</code> になり、
+100 円未満の切り捨てで <b>102,000 円</b>（正しくは 102,100 円）になっていました。<br>
+<b>画面を見ているだけでは気づけません。</b>これが工程 8 を飛ばしてはいけない理由です。
+</div>
+
+<h3>6-6. 業務ロジック 58 本</h3>
+
+<table class="files">
+<tr><th style="width:230px">ファイル</th><th class="num" style="width:70px">行</th><th>役割</th><th style="width:230px">主な公開名</th></tr>
+<tr><td><code>acceptance.js</code></td><td class="num">385</td><td>注文請書の管理。C# 版の OrderAcceptanceService に対応する。 発注書を送った記録を残し、請書が返ってくるまでを追う。 EDI に対応できない相手には、印刷用の注文書 HTML を渡せるようにする。</td><td class="mem">OrderAcceptanceService / constructor / search / get / getByOrder / listOrdersWithoutAcceptance / issue ほか 7</td></tr>
+<tr><td><code>allocation.js</code></td><td class="num">402</td><td>共通費の配賦。C# 版の AllocationService に対応する。 工事が付いていない共通費を、決めた基準 (直接原価・工数・実行予算・均等) で 工事へ配り、未成工事支出金へ振り替える。</td><td class="mem">AllocationService / constructor / listRules / getRule / calculate / loadBasis / execute ほか 3</td></tr>
+<tr><td><code>approval-route.js</code></td><td class="num">99</td><td>承認ルートの組み立て。C# 版の ApprovalRouteBuilder に対応する。 m_approval_rule を系統 (RuleGroup) と金額で絞り、StepNo 順に展開する。 申請者自身が承認者になるステップは自動的にスキップする (自分の申請を自分で承認させないため)。</td><td class="mem">GroupExpense / buildRoute / canAct</td></tr>
+<tr><td><code>assignment.js</code></td><td class="num">495</td><td>人員手配。C# 版の AssignmentService に対応する。 工事・製造ロット・作業依頼に対して「いつ・誰を・どれだけ」割り当てるかを決める。 同じ人が同じ日に重ねて手配されていないかを確かめられるように、 稼働率 (1 日の何割をその手配に充てるか) を持たせている。 ここで扱うのは予定であり、実際にかかった時間は工数入力 (工事) や 工程実績 (製造) で記録する。</td><td class="mem">AssignmentService / constructor / search / get / fillOverlap / maxOverlapRate / listOverBooked ほか 12</td></tr>
+<tr><td><code>audit.js</code></td><td class="num">86</td><td>監査ログ。C# 版の AuditService に対応する。 記録に失敗しても業務は止めない (ログのために取引を落とさない)。</td><td class="mem">AuditService / constructor / log / logAnonymous / write / search / listEventTypes</td></tr>
+<tr><td><code>auth.js</code></td><td class="num">348</td><td>認証。C# 版の AuthService / PasswordHasher に対応する。 パスワードのハッシュは C# 版とまったく同じ方式 (PBKDF2-HMAC-SHA256 ソルト 16 バイト / 鍵長 32 バイト / 反復 100,000 回) にしてあるため、 既存のデータベースの利用者でそのままログインできる。</td><td class="mem">AuthService / derive / createPassword / verifyPassword / validateStrength / shapeUser / constructor ほか 10</td></tr>
+<tr><td><code>bi-export.js</code></td><td class="num">502</td><td>分析用データのコピー。C# 版の BiExportService に対応する。 集計を本番のデータベースで回すと、業務の入力と取り合いになる。 そこで、分析に要るテーブルとビューを別のインスタンス (または同じインスタンスの別のデータベース) へ写してから集計する。 コピー先を設定から読む → 無ければデータベースを作る → 対象ごとに、テーブルを作り直して流し込む → 何をいつ何行写したかを記録する コピー先は「作り直してよい」前提で扱う。書き戻しはしない。 C# 版は SqlBulkCopy を使うが、こちらは ODBC のため 複数行 INSERT をまとめて送る。行数が多いと遅くなるの</td><td class="mem">BiExportService / requirePermission / canRunExport / constructor / loadTarget / secret / testConnection ほか 8</td></tr>
+<tr><td><code>budget.js</code></td><td class="num">441</td><td>予算。C# 版の BudgetService に対応する。 年度 × 部門で 1 件持ち、明細は勘定科目ごとに 12 か月分を横に並べる。 月を縦に持つと 1 科目 12 行になり、画面もクエリも扱いにくいため、 M01〜M12 の列に展開している。 確定すると編集できなくなる。組み替えるときは解除してから直す。</td><td class="mem">BudgetService / requirePermission / canEditBudget / constructor / listBudgets / get / find ほか 9</td></tr>
+<tr><td><code>bulletin.js</code></td><td class="num">507</td><td>掲示板。C# 版の BulletinService に対応する。 掲示ごとに宛先 (全社 / 部門 / ロール / 個人) を複数持たせ、 そのいずれかに当てはまる利用者にだけ届くようにする。 誰が読んだかを記録し、規程の周知などでは既読率を確認できる。</td><td class="mem">BulletinService / requirePermission / canEditBulletin / constructor / search / get / listTargets ほか 12</td></tr>
+<tr><td><code>closing.js</code></td><td class="num">522</td><td>月次締め・決算・繰越。C# 版の ClosingService に対応する。 締めた期間には仕訳を登録・変更できなくなる (JournalService が見る)。 決算確定では、損益を繰越利益剰余金へ振り替え、 貸借対照表科目の残高を次年度の期首残高として繰り越す。</td><td class="mem">ClosingService / constructor / requireAccounting / checkMonthlyClosing / closeMonthly / reopenMonthly / checkYearClosing ほか 4</td></tr>
+<tr><td><code>cluster.js</code></td><td class="num">505</td><td>データクラスタリングと処理分散。C# 版の ClusterService に対応する。 重い集計を「シャード」という単位に切り、統制データベースの t_job_shard に並べる。処理する側 (ノード) は、待機中のシャードを 1 件ずつ取り出して片づける。 取り出しは UPDATE ... OUTPUT の 1 文で行うため、複数のノードが 同時に取りにきても同じシャードを 2 度処理することはない。 ノードは別プロセスでも別の PC でもよく、増やせばそのまま速くなる。</td><td class="mem">ClusterService / constructor / registerNode / heartbeat / unregisterNode / markStaleNodesOffline / listNodes ほか 18</td></tr>
+<tr><td><code>company-provision.js</code></td><td class="num">183</td><td>会社のデータベースを作る。 グループ会社は会社ごとに別のデータベースを使う。 統制データベースの m_company に 1 行足しただけでは中身が無いので、 ここで同じスキーマと初期マスタを入れて、使える状態にする。 もともと db-setup.js (コマンド) の中だけにあったが、 「画面から会社を足したのにデータベースが無い」という行き止まりができるため、 画面 (POST /api/group/companies/:code/provision) からも同じ手順を呼べるように ここへ出した。db-setup.js もこのファイルを通す。 C# 版の CompanyProvisioner に対応する。</td><td class="mem">DEFAULT_DATABASE / COMPANY_SCRIPTS / scriptDir / missingScripts / runSql / runScript / isReady ほか 1</td></tr>
+<tr><td><code>company.js</code></td><td class="num">288</td><td>グループ会社の保守。C# 版の CompanyService の更新部分に対応する。 参照 (一覧・選択できる会社・接続の解決) は db/companies.js が持ち、 ここは統制データベースへの登録・更新と、接続の確認を受け持つ。 会社をまたいでデータを読むのは連結処理と統合 BI だけで、 そのときも会社ごとに接続を開き直す。</td><td class="mem">CompanyService / constructor / listCompanies / get / listWithStatus / testCompany / validate ほか 7</td></tr>
+<tr><td><code>consolidation.js</code></td><td class="num">1,355</td><td>連結決算。C# 版の ConsolidationService に対応する。親会社のデータベースで動く。 各社の残高は、会社ごとに接続を開き直して読み出す。 データベースをまたぐ SQL は使わないため、会社ごとに SQL Server のインスタンスが違っていても同じように動く。 取込は会社ごとに独立しているので、分散処理の 1 シャードに そのまま割り当てられる (importOneCompany が 1 シャード分)。</td><td class="mem">ConsolidationService / constructor / listAccounts / accountMap / listMappings / buildMappingFor / saveMapping ほか 24</td></tr>
+<tr><td><code>context.js</code></td><td class="num">133</td><td>1 回のリクエストで使うサービス一式。 C# 版の Session に対応する。会社を切り替えると接続先が変わるため、 会社ごとにここで組み直す。会社をまたぐもの (統制データベース) は 会社が変わっても作り直さない。</td><td class="mem">servicesFor / forgetServices</td></tr>
+<tr><td><code>db-stat.js</code></td><td class="num">720</td><td>データベースの負荷と使用状況。C# 版の DbStatService に対応する。 見るもの ・テーブルごとの行数と大きさ … sys.tables / sys.partitions / sys.allocation_units ・テーブルごとの読み書き回数 … sys.dm_db_index_usage_stats ・索引の断片化 … sys.dm_db_index_physical_stats (任意) ・ファイルの大きさと空き … sys.database_files 画面には<b>機能名</b>で出す。テーブル名を並べても、 どの業務が重いのかが読み取れないため。対応は lib/table-catalog.js が持つ。 読み書きの回数は<b>データベースが開いてからの累計</b>であって、 導入してからの累計ではない。AUTO_CLOSE が有効だと、 最後の接続が切れた時点で 0 に戻る。 だから「記録を取って差を見る」形にしてある (t_db_snapshot)。</td><td class="mem">TakenManual / TakenAuto / takenByName / sizeText / deltaText / delta ほか 3</td></tr>
+<tr><td><code>detail-search.js</code></td><td class="num">293</td><td>明細の横断検索。 伝票の「明細行」を、種類をまたいで 1 つの形に揃えて探す。 仕訳明細 / 経費明細 / 請求明細 / 発注明細 / 入金充当 / 支払充当 / 証書 集計画面からのドリルダウン先にもなる。 「試算表の交際費 120,000 円」を押したら、その 120,000 円を作っている 仕訳明細がそのまま出る、という使い方をする。 作りの方針 ・種類ごとに SELECT を 1 本ずつ書き、UNION ALL でつなぐ ・列は全部そろえる (足りないものは NULL) ・絞り込みは、つないだあとに 1 回だけ掛ける 種類ごとに WHERE を書き分けると、条件を 1 つ足すたびに 7 か所直すことになり、必ず食い違う。</td><td class="mem">DetailSearchService / SOURCES / constructor / sources / search / count / breakdown</td></tr>
+<tr><td><code>due-schedule.js</code></td><td class="num">212</td><td>期日管理・資金繰り。 入金 (請求書・受取証書) と支払 (債務・支払証書) の期日を 1 つに並べ、 「いつ、いくら出入りするか」を見えるようにする。 明細はビュー v_due_schedule が持っている。 ここは、そのビューを期間・単位 (月/週) でまとめ直すだけ。 集計と明細で条件がずれないよう、どちらも同じ WHERE を通す。</td><td class="mem">DueScheduleService / constructor / list / summary / byPartner / byInstrument / alerts ほか 1</td></tr>
+<tr><td><code>eb-import.js</code></td><td class="num">1234</td><td>EB データ (銀行の入出金明細) の取り込み。C# 版の EbImportService に対応する。 流れ 1. 形式 (レイアウト) を選んでファイルを読む → t_eb_import / t_eb_line 2. 振込依頼人名から取引先を突き止める → matchStatus ・名義 (と分かれば口座) が完全一致 → AUTO ・一致しない → UNKNOWN 3. 不明な行は候補を出し、人が選んで確定する → CONFIRMED このとき名義を m_partner_account に覚える (次回から AUTO になる) 4. 相手の決まった行から入金伝票を作る → t_receipt 入金伝票の作成は既存の ReceiptService を通す (消込のルールを二重に持たないため)。</td><td class="mem">MatchAuto / MatchConfirmed / MatchUnknown / MatchIgnored / MatchDone / SourceManual ほか 7</td></tr>
+<tr><td><code>edi-codes.js</code></td><td class="num">184</td><td>EDI 連携で使うコード値。C# 版の EdiCodes に対応する。 実装済みのものと、設定だけできる拡張枠を分けて持つ。</td><td class="mem">Inbound / Outbound / DataPurchaseOrder / DataOrderReceipt / FormatCsv / FormatTsv / FormatFixed ほか 38</td></tr>
+<tr><td><code>edi-reader.js</code></td><td class="num">249</td><td>EDI ファイルの読み取り。C# 版の EdiFileReader に対応する。 ファイル形式 (CSV / TSV / 固定長)、文字コード、読み飛ばし行、 レイアウト (列位置または開始位置+文字数) の設定に従って 1 行を論理項目の集合に変換する。業務としての妥当性は呼び出し側で見る。</td><td class="mem">EdiRecord / resolveEncoding / readEdiFile / splitDelimited / effectiveDelimiter / effectiveQuote / constructor ほか 3</td></tr>
+<tr><td><code>edi-runner.js</code></td><td class="num">64</td><td>EDI 連携のスケジュール実行。 C# 版ではタスクスケジューラに登録する EdiRunner が担っていた役割を、 ブラウザ版ではサーバープロセスの中のタイマーで行う。 会社ごとにデータベースが分かれるため、全社を順に見る。 同時に複数のサーバーが動いても、実行対象はデータベース側で 1 件ずつ確保する仕組み (m_edi_interface.RunningSince) になっているため重複しない。</td><td class="mem">startEdiRunner / stopEdiRunner / runOnce</td></tr>
+<tr><td><code>edi.js</code></td><td class="num">1,103</td><td>EDI 連携。C# 版の EdiService に対応する。 取引先からのファイル (発注データ・検収データ) を決めた形式で読み取り、 発注や検収として取り込む。取得方法・データ種別は拡張枠を持ち、 設定だけできて実行は拒否するものを分けている。</td><td class="mem">EdiService / calculateNextRun / buildNotificationBody / constructor / listInterfaces / getInterface / listFields ほか 16</td></tr>
+<tr><td><code>employee.js</code></td><td class="num">560</td><td>社員マスタ。C# 版の EmployeeService に対応する。 個人情報を扱うため、参照・更新とも部門長・経理・役員・管理者に限る。 所属・役職・基本給・在籍状況が変わったときは、自動で人事履歴に残す。</td><td class="mem">EmployeeService / ageAt / requirePermission / canEditEmployee / constructor / search / get ほか 12</td></tr>
+<tr><td><code>estimate.js</code></td><td class="num">848</td><td>積算。C# 版の EstimateService に対応する。 積算科目 (内訳書の階層) / 単価マスタ / 複合単価 (歩掛) を元に内訳を組み、 直接工事費 ─ 共通仮設費 ─ 現場管理費 ─ 一般管理費等 ─ 工事価格 と積み上げる。 確定した積算からは、提出用の販売見積と、受注後の実行予算を起こせる。</td><td class="mem">EstimateService / recalcEstimate / recalcComposite / constructor / listCostItems / listUnitPrices / saveUnitPrice ほか 18</td></tr>
+<tr><td><code>expense-journal.js</code></td><td class="num">468</td><td>経費精算からの仕訳起票。C# 版の ExpenseJournalService に対応する。 ■ 立替精算 (REIMBURSE) 借) 各費用科目 / 仮払消費税等 貸) 未払金 (本人) ■ 仮払精算 (ADVANCE) 借) 各費用科目 / 仮払消費税等 貸) 仮払金 (仮払額) ・精算額 &gt; 仮払額 : 貸) 未払金 (差額) … 追加支給 ・精算額 &lt; 仮払額 : 借) 未収入金 (差額) … 返金対象 ■ 法人カード (CARD) 借) 各費用科目 / 仮払消費税等 貸) 未払金 (カード会社)</td><td class="mem">ExpenseJournalService / constructor / requireAccounting / journalize / journalizeMany / journalizeInternal / unjournalize ほか 1</td></tr>
+<tr><td><code>expense.js</code></td><td class="num">704</td><td>経費精算。C# 版の ExpenseService に対応する。 申請 → 承認 → (仕訳起票は ExpenseJournalService) の流れを扱う。 入力チェックは「エラー」と「注意」に分け、エラーが 1 件でもあれば提出できない。</td><td class="mem">ExpenseService / constructor / get / search / getHistory / getApprovalInbox / recalculate ほか 10</td></tr>
+<tr><td><code>features.js</code></td><td class="num">199</td><td>機能 (メニュー) の表示制御。C# 版の FeatureService に対応する。 既定はロールで決まり、利用者ごとの設定があればそれが優先される。 これは導線の制御であって権限ではない。実際の操作可否は各サービスで判定する。</td><td class="mem">FeatureService / isDefaultVisibleFor / constructor / getEnabledBusinessTypes / setEnabledBusinessTypes / listFeatures / getOverrides ほか 4</td></tr>
+<tr><td><code>general-request.js</code></td><td class="num">549</td><td>汎用申請 (稟議・購買・出張・押印・休暇)。 C# 版の GeneralRequestService に対応する。 種別ごとの入力項目はマスタ (m_request_type / m_request_field) が決めるため、 種別を増やしてもコードを変えずに済む。 承認ルートの展開は経費精算と同じ ApprovalRouteBuilder を使う。</td><td class="mem">GeneralRequestService / FieldTypes / constructor / get / search / getHistory / getApprovalInbox ほか 9</td></tr>
+<tr><td><code>group-bi.js</code></td><td class="num">298</td><td>統合 BI と連結税務。C# 版の GroupBiService に対応する。 会社ごとに接続を開き直して読み、アプリケーション側で合算する。 連結パッケージ (消去仕訳まで入れたもの) とは別に、 「グループ全体の商売がどうなっているか」を素早く見るための道具。</td><td class="mem">GroupBiService / getPerformance / getMonthlyTrend / calculateGroupTax / getDashboard</td></tr>
+<tr><td><code>inventory.js</code></td><td class="num">277</td><td>在庫。C# 版の InventoryService に対応する。 商品 × 在庫状態 (材料 / 仕掛 / 半製品 / 製品) ごとに数量と金額を持ち、 単価は移動平均で求める。入出庫はすべて履歴に残す。 製造・販売の各処理から同じトランザクションの中で呼べるよう、 入出庫の中身は tx を受け取る関数として外に出してある。</td><td class="mem">InventoryService / receiveInternal / issueInternal / constructor / listStock / getStock / listMoves ほか 4</td></tr>
+<tr><td><code>invoice.js</code></td><td class="num">680</td><td>請求書。C# 版の InvoiceService に対応する。 発行した時点で売上と売掛金を計上し、入金で消し込む。 単価・金額は本システム共通の扱いに合わせて税込。</td><td class="mem">InvoiceService / constructor / get / listLines / search / listOpenByPartner / recalculate ほか 10</td></tr>
+<tr><td><code>job-runner.js</code></td><td class="num">127</td><td>シャードを取り出して処理する働き手。C# 版の DistributedJobRunner に対応する。 このクラス自身は「何をするか」を知らない。処理の中身は呼び出し側が渡す。 1 つのジョブを複数のノードが同時に処理してよく、取り合いにはならない (ClusterService.tryPickShard が 1 件ずつ確保する)。 C# 版はスレッドで並行に動かすが、こちらは非同期の働き手を maxParallel の数だけ走らせる。処理の重さは SQL Server 側にあるため、 待っている間に他のシャードが進み、同じように速くなる。</td><td class="mem">JobRunner / rows / EMPTY / constructor / run / createAndRun</td></tr>
+<tr><td><code>journal.js</code></td><td class="num">511</td><td>仕訳。C# 版の JournalService に対応する。 ・転記済みの仕訳は編集・削除できない。訂正は貸借を反転した赤伝で行う。 ・月次締め・決算確定が済んだ期間には登録・変更できない。 ・借方合計と貸方合計が一致しない仕訳は保存できない。</td><td class="mem">JournalService / ensureOpenPeriod / validateJournal / createJournal / postJournal / reverseJournal / auditTx ほか 13</td></tr>
+<tr><td><code>keishin.js</code></td><td class="num">813</td><td>経営事項審査。C# 版の KeishinService に対応する。 完成工事高は工事マスタから、技術職員数は技術職員名簿から集める。 評点の計算式は m_keishin_score_rule に持たせてあり、告示が改正されても 表の数値を入れ替えるだけで済む。 ※ 出てくる評点は「試算」である。実際の申請に使う前に、 換算表の数値が最新の告示と合っているかを必ず確かめること。</td><td class="mem">KeishinService / WEIGHTS / constructor / listConstructionTypes / saveConstructionType / listEngineers / getEngineer ほか 18</td></tr>
+<tr><td><code>layout.js</code></td><td class="num">569</td><td>表示レイアウトの保存と読み出し。 BI 画面のカードの並びと、帳票の列・用紙の設定を扱う。 どちらも「全社の既定」と「利用者ごと」の 2 段になっていて、 利用者の設定があればそちらを使う。 どこにも設定が無ければカタログ (layout-catalog.js) の既定を返す。 だから、この表が空のままでも画面は今までどおり動く。 C# 版の LayoutService.cs に対応する。同じ表を読み書きするので、 片方で保存した設定はもう片方でもそのまま効く。</td><td class="mem">mergeWithCatalog / mergeBiWithCatalog / LayoutService</td></tr>
+<tr><td><code>management.js</code></td><td class="num">424</td><td>管理会計。C# 版の ManagementAccountingService に対応する。 財務会計 (試算表・財務諸表) が「制度に沿って外へ出す数字」なのに対し、 こちらは「社内で判断するための数字」を出す。 ・予実対比 : 予算と実績を並べ、差異と達成率を見る ・限界利益 : 費用を変動費と固定費に分け、売上に対する伸びしろを見る ・損益分岐点 : 固定費を賄うのに必要な売上高を求める ・月次の推移 : グラフに載せる 12 か月分の数字 実績は転記済みの仕訳だけを集計する。 決算振替 (TRANSFER) と繰越 (CARRY) は、期中の損益を二重に数</td><td class="mem">ManagementService / constructor / getVariance / getProfitByDept / getProfitTotal / listUnclassifiedAccounts / getMonthlyTrend ほか 3</td></tr>
+<tr><td><code>manufacturing.js</code></td><td class="num">816</td><td>製造。C# 版の ManufacturingService に対応する。 工程マスタ / 標準工順 → 製造ロット → 材料払出 → 工程完了 → 完成入庫 原価はロットに積み上げる。材料費は在庫の移動平均単価、 労務費と製造経費は工程の賃率 × 実績時間で求める。</td><td class="mem">ManufacturingService / constructor / listProcesses / getProcess / saveProcess / deleteProcess / listProductProcesses ほか 13</td></tr>
+<tr><td><code>master.js</code></td><td class="num">658</td><td>マスタ。C# 版の MasterService に対応する。 ここが返すものは他のほぼ全部の画面が使うため、 形 (プロパティ名) は C# 版のモデルにそろえてある。</td><td class="mem">MasterService / accountTypeName / constructor / loadConfig / getConfig / setConfig / listDepartments ほか 28</td></tr>
+<tr><td><code>note.js</code></td><td class="num">1,027</td><td>期日管理 — 手形・電子記録債権 (でんさい)・ファクタリング。 振込以外の決済手段を「証書」として 1 枚ずつ持ち、 受け取ってから期日が来るまでの移り変わりを記録する。 受取 : 受取 → (裏書 / 割引 / 譲渡) → 決済 or 不渡 支払 : 振出 → 決済 証書が起きたとき・動いたときには、必ず仕訳を作る。 仕訳を作らない操作は「取り消し」だけで、それも下書きの間に限る。 状態の持ち方は t_note.Status、履歴は t_note_event。 「いま何が起きているか」は Status を見れば足り、 「どうしてそうなったか」は履歴を見れば分かる、という分担にしている。</td><td class="mem">NoteService / KindReceivable / KindPayable / InstBill / InstDensai / InstFactoring / InstCheck ほか 43</td></tr>
+<tr><td><code>numbering.js</code></td><td class="num">63</td><td>伝票番号の採番。C# 版の NumberGenerator に対応する。 MERGE + HOLDLOCK により同時実行でも重複しない。 必ず業務処理と同じトランザクションの中で呼ぶこと (別にすると、処理が失敗しても番号だけ進んでしまう)。</td><td class="mem">nextNo / nextExpenseNo / nextJournalNo / nextPayableNo / nextGeneralNo / nextQuotationNo / nextSalesQuoteNo ほか 12</td></tr>
+<tr><td><code>payment.js</code></td><td class="num">468</td><td>債務と支払。C# 版の PaymentService に対応する。 債務 (t_payable) は経費精算の起票や発注の検収で作られる。 ここでは「どれをまとめて払うか」を決め、確定すると 借) 未払金 / 貸) 預金 の仕訳を作って転記し、債務を消し込む。</td><td class="mem">PaymentService / constructor / requireAccounting / listPayables / listOpenPayables / getPayable / listPayments ほか 5</td></tr>
+<tr><td><code>payroll-calculator.js</code></td><td class="num">209</td><td>給与計算の計算部分。C# 版の PayrollCalculator / PayrollRates に対応する。 データベースに触れないため、値を入れるだけで結果を確かめられる。 所得税は源泉徴収税額表 (月額表) を持たず、 「年間の税額を求めて 12 で割る」方法で概算する。 年末調整で精算されることを前提とした近似であり、税額表とは 1 円単位で一致しない。 この割り切りは設計書の制約事項にも記載している。</td><td class="mem">DEFAULT_RATES / findGrade / standardAmount / pensionStandardAmount / healthInsurance / pensionInsurance / employmentInsurance ほか 7</td></tr>
+<tr><td><code>payroll.js</code></td><td class="num">831</td><td>給与計算。C# 版の PayrollService に対応する。 年月ごとに 1 件の給与計算を作る → 在籍している社員を並べ、支給と控除を計算する → 勤務日数・時間外時間・その他控除は画面で直してから再計算する → 確定すると金額が固定され、給与仕訳が起票される 年が明けたら、その年の給与を集計して源泉徴収票を作る。 社会保険料と所得税の計算は payroll-calculator.js に分けてあり、 料率はシステム設定から読む。制度改定はコードではなく設定の変更で吸収する。</td><td class="mem">PayrollService / compute / requirePermission / canEditPayroll / constructor / loadRates / listGrades ほか 13</td></tr>
+<tr><td><code>product.js</code></td><td class="num">485</td><td>商品マスタ。C# 版の ProductService に対応する。 単品 (SINGLE) はそのまま仕入れて売る商品、セット品 (SET) は複数の商品を 組み合わせたもの、加工品 (PROCESSED) は仕入れた商品に手を加えたもの。 セット品・加工品の原価は構成品の積み上げ + 加工費で求める。 金額は本システム共通の扱いに合わせてすべて税込。</td><td class="mem">ProductService / constructor / listProducts / searchProducts / get / listSuppliers / listComponents ほか 7</td></tr>
+<tr><td><code>production.js</code></td><td class="num">1,167</td><td>生産管理。C# 版の ProductionService に対応する。 作業区 / 生産計画 → 所要量計算 (MRP) → 製造・購買・外注の手配 生産計画 → 設備負荷 (山積み) 所要量計算は部品表を展開し、在庫と入荷予定を差し引いて正味所要量を出す。</td><td class="mem">ProductionService / constructor / listWorkcenters / saveWorkcenter / listPlans / getPlan / listPlanLines ほか 21</td></tr>
+<tr><td><code>project-budget.js</code></td><td class="num">716</td><td>実行予算・出来高査定・工事進行基準の収益計上。 C# 版の ProjectBudgetService に対応する。 実行予算は版管理し、確定した版が 1 つだけ「有効」になる。 出来高は月ごとに累計で査定し、工事進行基準の工事はその進捗率で収益と原価を計上する。</td><td class="mem">ProjectBudgetService / constructor / listBudgets / getBudget / getCurrentBudget / listBudgetLines / recalculate ほか 15</td></tr>
+<tr><td><code>project-labor.js</code></td><td class="num">275</td><td>工数。C# 版の ProjectLaborService に対応する。 誰がどの工事に何時間かかったかを記録し、月ごとに労務費として 未成工事支出金へ振り替える (給与そのものは別途計上されている前提)。</td><td class="mem">ProjectLaborService / constructor / search / get / defaultHourlyRate / validate / save ほか 3</td></tr>
+<tr><td><code>project.js</code></td><td class="num">583</td><td>工事の管理。C# 版の ProjectService に対応する。 工事マスタ → 実行予算 (版管理) → 施工 → 出来高査定 → 完成 → 完成工事振替 原価は仕訳の ProjectId に集める。発注の検収・経費精算・工数の振替・配賦が すべて未成工事支出金に積み上がり、完成したときに完成工事原価へ振り替える。</td><td class="mem">ProjectService / constructor / get / getByCode / search / listOpenProjects / listJvMembers ほか 9</td></tr>
+<tr><td><code>purchase-order.js</code></td><td class="num">849</td><td>発注。C# 版の PurchaseOrderService に対応する。 承認済みの申請 (と採用した見積) を根拠に発注を確定し、 検収すると費用の仕訳を起票して取引先への債務を作る。</td><td class="mem">PurchaseOrderService / constructor / get / listLines / listByRequest / search / createFromQuotation ほか 12</td></tr>
+<tr><td><code>quotation.js</code></td><td class="num">484</td><td>見積の管理。C# 版の QuotationService に対応する。 購買・稟議などの申請に対して取引先ごとの見積を登録し、比較したうえで 1 件を採用する。 採用した見積が発注の根拠になり、同じ申請の他の見積は自動的に不採用になる。 金額は本システム共通の扱いに合わせて税込で持ち、消費税は明細単位で計算する。</td><td class="mem">QuotationService / constructor / get / listLines / listByRequest / search / recalculate ほか 7</td></tr>
+<tr><td><code>receipt.js</code></td><td class="num">626</td><td>入金業務。C# 版の ReceiptService に対応する。 得意先からの入金を登録し、発行済みの請求書に充当して売掛金を消し込む。 確定時の仕訳 : 借) 普通預金 等 実際の入金額 借) 支払手数料 先方が差し引いた振込手数料 (税抜 + 控除対象外) 借) 仮払消費税等 手数料の控除対象消費税 貸) 売掛金 充当した合計 貸) 仮受金 充当しきれなかった額 (過入金)</td><td class="mem">ReceiptService / constructor / get / listDetails / search / buildCandidates / validate ほか 8</td></tr>
+<tr><td><code>report.js</code></td><td class="num">493</td><td>帳票。C# 版の ReportService に対応する。 合計残高試算表・総勘定元帳・補助元帳・損益計算書・貸借対照表・ ダッシュボード・経費集計。 どの帳票も「転記済みの仕訳」だけを見る。 次期繰越 (CARRY) は常に外し、損益振替 (TRANSFER) も既定では外す (入れると当期の損益が二重になるため)。</td><td class="mem">ReportService / constructor / getTrialBalance / getLedger / getSubLedgerByDept / getSubLedgerByPartner / subLedger ほか 6</td></tr>
+<tr><td><code>sales-quotation.js</code></td><td class="num">848</td><td>販売見積。C# 版の SalesQuotationService に対応する。 明細ごとに「売価」と「原価 (どの仕入先からいくらで引くか)」を並べて持たせ、 見積の時点で粗利が分かるようにする。受注したら発注と請求へ展開できる。</td><td class="mem">SalesQuotationService / constructor / get / listLines / search / listProfit / buildLine ほか 14</td></tr>
+<tr><td><code>task.js</code></td><td class="num">565</td><td>作業依頼。C# 版の TaskService に対応する。 「誰に何をいつまでに」を登録し、担当者が状態と進捗を更新していく。 承認をもらう申請 (汎用申請) とは目的が違い、日々の作業を割り当てて追いかけるためのもの。 新規 → 担当割当 → 対応中 → 確認待ち → 完了 → 終了 状態・進捗・担当者を変えるたびに履歴を残すので、後から経緯をたどれる。</td><td class="mem">TaskService / constructor / get / search / listComments / myOpenTasks / workloadSummary ほか 10</td></tr>
+<tr><td><code>tax-return.js</code></td><td class="num">724</td><td>税務申告。C# 版の TaxReturnService に対応する。 消費税額試算表 : 税区分ごとの課税標準・消費税額の集計 (帳簿値と理論値の差も出す) 消費税申告書 : 原則課税 / 簡易課税 法人税申告書 : 別表四 (当期利益 → 所得金額) と税額計算 計算はいつでもやり直せる。提出した内容は「確定」として保存し、後から参照できる。</td><td class="mem">TaxReturnService / floorTo / constructor / getTrialBalance / calculateConsumptionTax / listAdjustItems / getAdjustments ほか 9</td></tr>
+<tr><td><code>tax.js</code></td><td class="num">165</td><td>消費税の計算。C# 版の TaxCalculator / VoucherTaxCalculator に対応する。 税抜経理方式・税込入力が前提。 税額 = 税込額 × 税率 ÷ (1 + 税率) を明細単位で端数処理 適格請求書発行事業者以外からの課税仕入れは経過措置の控除割合を掛け、 控除できない部分は費用に算入する。</td><td class="mem">parseRounding / roundYen / taxFromGross / applyRate / calculateTax / expenseCharge / findTransitionRate ほか 2</td></tr>
+<tr><td><code>zengin.js</code></td><td class="num">169</td><td>全銀協 総合振込フォーマット。C# 版の ZenginWriter に対応する。 1 レコード 120 バイト固定長 / Shift_JIS / 改行 CRLF。 使える文字は半角の英大文字・数字・カナと一部の記号だけなので、 全角は半角へ直し、使えない文字は空白にする。</td><td class="mem">toHalfWidthKana / kana / buildZengin / toShiftJisBytes</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s12"><span class="stepbadge">工程 7</span> 同じ形で量産する</h2>
+
+<h3>7-1. ここからは作業です</h3>
+
+<p>
+型が決まっているので、<b>1 機能あたり 3 ファイル</b>を同じ形で作っていくだけです。
+</p>
+
+<table>
+<tr><th style="width:60px">順</th><th style="width:250px">作るもの</th><th>やること</th></tr>
+<tr><td>1</td><td><code>services/○○.js</code></td>
+  <td>SQL を書き、型をそろえ、業務のルールを書く</td></tr>
+<tr><td>2</td><td><code>routes/○○.js</code></td>
+  <td>受け口を並べる。<b>1 本 5 行ほど</b></td></tr>
+<tr><td>3</td><td><code>views/○○View.jsx</code></td>
+  <td>画面。共通部品を並べる</td></tr>
+<tr><td>4</td><td><code>features.js</code> に 1 行</td>
+  <td>メニューのキーと画面を結ぶ</td></tr>
+<tr><td>5</td><td><code>m_feature</code> に 1 行</td>
+  <td><b>データベース側。</b>メニューの名前・並び順・見せるロール</td></tr>
+</table>
+
+<div class="ok"><b>メニューはプログラムに書かない</b>
+「この機能を誰に見せるか」は<b>データベースの表 (<code>m_feature</code>) が決めます。</b><br>
+そのため<b>プログラムを直さずに</b>、運用しながらメニューを変えられます。
+工事業なら工事のメニューを、製造業なら製造のメニューを — という出し分けも同じ仕組みです。
+</div>
+
+<h3>7-2. 受け口 23 本</h3>
+
+<table class="files">
+<tr><th style="width:230px">ファイル</th><th class="num" style="width:70px">行</th><th>役割</th><th style="width:230px">主な公開名</th></tr>
+<tr><td><code>accounting.js</code></td><td class="num">136</td><td>仕訳・経費の仕訳起票。</td><td class="mem">accountingRouter</td></tr>
+<tr><td><code>auth.js</code></td><td class="num">376</td><td>ログイン・ログアウト・会社の切り替え。</td><td class="mem">authRouter</td></tr>
+<tr><td><code>bi.js</code></td><td class="num">138</td><td>BI : 予算・予実対比・管理会計・経営ダッシュボード・分析用データのコピー。</td><td class="mem">biRouter</td></tr>
+<tr><td><code>board.js</code></td><td class="num">154</td><td>掲示板・作業依頼。</td><td class="mem">boardRouter</td></tr>
+<tr><td><code>closing.js</code></td><td class="num">72</td><td>月次締め・決算・期首残高。</td><td class="mem">closingRouter</td></tr>
+<tr><td><code>cluster.js</code></td><td class="num">86</td><td>処理分散 : ノードの監視・ジョブとシャードの状況。</td><td class="mem">clusterRouter</td></tr>
+<tr><td><code>construction.js</code></td><td class="num">735</td><td>工事 : 工事マスタ・実行予算・出来高・工数・原価・配賦・積算・経審・請書。</td><td class="mem">constructionRouter</td></tr>
+<tr><td><code>dbstat.js</code></td><td class="num">73</td><td>データベースの負荷と使用状況。 参照はログインしていれば通す。記録を取る・消すのは管理者だけ (サービス側でも同じ判定をしているので、ここを通らなくても守られる)。</td><td class="mem">dbStatRouter</td></tr>
+<tr><td><code>eb.js</code></td><td class="num">243</td><td>EB データ (銀行の入出金明細) の取り込み。 ファイルは<b>ブラウザで読んで base64 で送る</b>。 multipart を受ける部品を増やさずに済むうえ、Shift_JIS の復号も サーバー側 (TextDecoder) に寄せられるため。</td><td class="mem">ebRouter</td></tr>
+<tr><td><code>edi.js</code></td><td class="num">150</td><td>EDI 連携 : 定義・実行・実行ログ。</td><td class="mem">ediRouter</td></tr>
+<tr><td><code>expense.js</code></td><td class="num">121</td><td>経費精算。</td><td class="mem">expenseRouter</td></tr>
+<tr><td><code>finance.js</code></td><td class="num">256</td><td>期日管理 — 手形・でんさい・ファクタリング、および資金繰り。 ここは受け渡しだけを行う。判断はすべて services/note.js と services/due-schedule.js が持っている。</td><td class="mem">financeRouter</td></tr>
+<tr><td><code>general.js</code></td><td class="num">83</td><td>汎用申請 (稟議など)。</td><td class="mem">generalRouter</td></tr>
+<tr><td><code>group.js</code></td><td class="num">248</td><td>グループ会社 : 会社マスタ・連結決算・連結精算表・統合 BI・連結税務。</td><td class="mem">groupRouter</td></tr>
+<tr><td><code>hr.js</code></td><td class="num">217</td><td>人事 : 社員マスタ・給与計算・源泉徴収票・人員手配。</td><td class="mem">hrRouter</td></tr>
+<tr><td><code>layout.js</code></td><td class="num">215</td><td>表示レイアウト : BI 画面のカードの並びと、帳票の列・用紙の設定。 画面が持っている表をそのまま送り返してもらい、 ここで保存済みのレイアウトどおりに並べ替えて Excel にする。 集計をやり直さないので、画面に出ている数字と出力した数字が必ず一致する。</td><td class="mem">layoutRouter</td></tr>
+<tr><td><code>manufacturing.js</code></td><td class="num">429</td><td>製造 : 工程・ロット・在庫・生産計画・所要量計算・設備負荷・外注加工。</td><td class="mem">manufacturingRouter</td></tr>
+<tr><td><code>master.js</code></td><td class="num">231</td><td>マスタの参照と保守。</td><td class="mem">masterRouter</td></tr>
+<tr><td><code>payment.js</code></td><td class="num">72</td><td>債務 (未払金) と支払。</td><td class="mem">paymentRouter</td></tr>
+<tr><td><code>procurement.js</code></td><td class="num">220</td><td>購買 : 見積・発注。</td><td class="mem">procurementRouter</td></tr>
+<tr><td><code>reports.js</code></td><td class="num">88</td><td>帳票・集計・ダッシュボード。参照だけなので、ログインしていれば誰でも使える。</td><td class="mem">reportsRouter</td></tr>
+<tr><td><code>sales.js</code></td><td class="num">441</td><td>販売 : 商品マスタ・販売見積・請求・入金・粗利。</td><td class="mem">salesRouter</td></tr>
+<tr><td><code>tax.js</code></td><td class="num">82</td><td>税務申告 : 消費税額試算表・消費税申告書・法人税申告書 (別表四)。</td><td class="mem">taxRouter</td></tr>
+</table>
+
+<h3>7-3. 画面 66 本</h3>
+
+<p>右の列は、<b>その画面がサーバーに頼む内容</b>です。</p>
+
+<table class="files">
+<tr><th style="width:205px">画面</th><th class="num" style="width:60px">行</th><th>役割</th><th style="width:255px">呼ぶ API</th></tr>
+<tr><td><code>AcceptanceView.jsx</code></td><td class="num">405</td><td>注文請書の管理。 発注書を送った記録を残し、請書が返ってくるまでを追う。 期限を過ぎたものは上に出し、督促の記録を残せるようにする。</td><td class="mem">/api/construction/acceptances /api/construction/acceptances/${acceptance.acceptanceId}/receive /api/construction/acceptances/${acceptanceId} /api/construction/acceptances/${acceptanceId}/${path} /api/construction/acceptances/issue /api/construction/acceptances/pending-orders /api/construction/orders/${a.purchaseOrderId}/sheet /api/construction/orders/${purchaseOrderId}/sheet ほか 1</td></tr>
+<tr><td><code>ApprovalView.jsx</code></td><td class="num">150</td><td>承認待ち。 自分が承認すべきものを、経費精算と汎用申請 (稟議など) のタブに分けて出す。 内容を見てから承認・差戻し・却下を行う。</td><td class="mem">/api/expense /api/expense/inbox /api/general /api/general/inbox</td></tr>
+<tr><td><code>AssignmentView.jsx</code></td><td class="num">501</td><td>人員手配。 工事・製造ロット・作業依頼に対して「いつ・誰を・どれだけ」割り当てる。 同じ人が同じ日に重ねて手配されていないかを、稼働率の重なりで確かめられる。 ここで扱うのは予定で、実際にかかった時間は工数入力 (工事) や 工程実績 (製造) で記録する。</td><td class="mem">/api/hr/assignments /api/hr/assignments/${a.assignmentId} /api/hr/assignments/${a.assignmentId}/status /api/hr/assignments/${r.assignmentId} /api/hr/assignments/new /api/hr/assignments/targets /api/hr/assignments/validate /api/hr/assignments/workload ほか 2</td></tr>
+<tr><td><code>AuditView.jsx</code></td><td class="num">97</td><td>監査ログ。 誰が・いつ・何をしたかの記録。消せない・変えられないことが前提なので、 ここには検索と書き出しだけを置く。</td><td class="mem">/api/master/audit${qs /api/master/audit/event-types</td></tr>
+<tr><td><code>BiDashboardView.jsx</code></td><td class="num">231</td><td>経営ダッシュボード。 何を・どの形で・何枚並べるかは [表示設定] から変えられる (m_bi_layout / m_bi_layout_card)。 設定が 1 つも無ければ既定の 4 枚を出すので、 何もしなくても今までと同じ画面になる。 グラフは傾向をつかむためのもので、数字は必ず表でも出す。 C# 版の BiDashboardView と同じ指標・同じ並びになる。</td><td class="mem">BiDashboardView</td></tr>
+<tr><td><code>BiExportView.jsx</code></td><td class="num">207</td><td>分析用データのコピー。 集計を本番のデータベースで回すと、業務の入力と取り合いになる。 分析に要るテーブルとビューを別のデータベースへ写してから集計する。 コピー先は「作り直してよい」前提で扱い、書き戻しはしない。</td><td class="mem">/api/bi/export/run /api/bi/export/snapshots /api/bi/export/snapshots/${selectedId} /api/bi/export/target /api/bi/export/test /api/master/fiscal-years</td></tr>
+<tr><td><code>BoardView.jsx</code></td><td class="num">493</td><td>掲示板。 掲示ごとに宛先 (全社 / 部門 / ロール / 個人) を複数持たせ、 そのいずれかに当てはまる利用者にだけ届く。 誰が読んだかを記録するので、規程の周知などでは既読率を確認できる。</td><td class="mem">/api/board/bulletins /api/board/bulletins/${b.bulletinId} /api/board/bulletins/${b.bulletinId}/close /api/board/bulletins/${b.bulletinId}/publish /api/board/bulletins/${b.bulletinId}/read /api/board/bulletins/${b.bulletinId}/readers /api/board/bulletins/${b.bulletinId}/unpublish /api/board/bulletins/${deleting.bulletinId} ほか 3</td></tr>
+<tr><td><code>BudgetView.jsx</code></td><td class="num">543</td><td>予算。 年度 × 部門で 1 件持ち、明細は勘定科目ごとに 12 か月分を横に並べる。 確定すると編集できなくなる。組み替えるときは理由を添えて解除する。</td><td class="mem">/api/bi/budgets /api/bi/budgets/${deleting.budgetId} /api/bi/budgets/${r.budgetId} /api/bi/budgets/${r.budgetId}/fix /api/bi/budgets/${s.budgetId}/copy /api/bi/budgets/${unfixing.budgetId}/unfix /api/bi/budgets/accounts /api/bi/budgets/new${year ほか 3</td></tr>
+<tr><td><code>ClosingView.jsx</code></td><td class="num">342</td><td>月次締め・決算。 締める前に必ず事前チェックを出す。「要対応」が 1 つでもあれば締められない。 決算確定は取り消せないので、何が起きるかを確認画面で先に見せる。</td><td class="mem">/api/closing/monthly/check /api/closing/monthly/close /api/closing/monthly/reopen /api/closing/opening-balance /api/closing/status /api/closing/year/check /api/closing/year/close /api/master/fiscal-years</td></tr>
+<tr><td><code>ClusterMonitorView.jsx</code></td><td class="num">374</td><td>処理分散の監視。 重い集計は「シャード」という単位に切って、統制データベースに並べる。 処理する側 (ノード) は待機中のシャードを 1 件ずつ取り出して片づける。 この画面では、ノードの生死とジョブの進み具合を追える。</td><td class="mem">/api/cluster/jobs/${canceling.jobId}/cancel /api/cluster/jobs/${j.jobId}/retry /api/cluster/jobs/${selectedId} /api/cluster/jobs/${selectedId}/logs /api/cluster/jobs/purge /api/cluster/monitor /api/cluster/nodes/sweep</td></tr>
+<tr><td><code>ConsolWorksheetView.jsx</code></td><td class="num">274</td><td>連結精算表。 個別合算 → 消去 → 連結 の並びで、連結科目ごとに 1 行にまとめる。 そのまま連結貸借対照表・連結損益計算書としても見られる。</td><td class="mem">/api/group/consolidations /api/group/consolidations/${consolId}/worksheet /api/group/consolidations/${consolidationId}/statement</td></tr>
+<tr><td><code>ConsolidationView.jsx</code></td><td class="num">749</td><td>連結決算。 連結パッケージを作る → 各社の残高を取り込む → 内部取引を抽出して相手側と突き合わせる → 消去仕訳を作る (自動 + 手入力) → 確定する 取込は会社ごとに独立しているので、1 社だけやり直すこともできます。</td><td class="mem">/api/group/consol-accounts /api/group/consolidations /api/group/consolidations/${c.consolidationId}/eliminations /api/group/consolidations/${c.consolidationId}/eliminations/auto /api/group/consolidations/${c.consolidationId}/fix /api/group/consolidations/${c.consolidationId}/import /api/group/consolidations/${c.consolidationId}/import/${r.companyCode} /api/group/consolidations/${c.consolidationId}/interco ほか 6</td></tr>
+<tr><td><code>DashboardView.jsx</code></td><td class="num">116</td><td>ホーム。 「自分がいま何をすればよいか」だけを出す。 数字は押せるようにして、そのまま担当の画面へ移れるようにする。</td><td class="mem">/api/reports/dashboard</td></tr>
+<tr><td><code>DbLoadView.jsx</code></td><td class="num">242</td><td>テーブル負荷状況。 機能が増えてテーブルが 130 を超えたので、 どの機能がどれだけ持っていて、どれだけ読み書きされているかを見る。 並べるのはテーブル名ではなく <b>機能名</b>。 テーブル名を並べても、どの業務が重いのかが読み取れないため。 テーブル名が要るときだけ列を足す。 読み書きの回数はデータベースが開いてからの累計で、閉じると 0 に戻る。 そのため画面の上に「いつからの数字か」を必ず出す。</td><td class="mem">DbLoadView</td></tr>
+<tr><td><code>DbUsageView.jsx</code></td><td class="num">339</td><td>データベース使用状況。 いまの値を見るだけなら「テーブル負荷状況」で足りる。 この画面は <b>記録を残して、いつからどれだけ増えたか</b>を見るためのもの。 記録が要る理由は 2 つ。 ・読み書きの回数はデータベースが閉じると 0 に戻る (AUTO_CLOSE が有効だと、最後の接続が切れた時点で消える) ・行数と大きさは「いまいくつか」しか分からず、増え方が分からない</td><td class="mem">DbUsageView</td></tr>
+<tr><td><code>DetailSearchView.jsx</code></td><td class="num">268</td><td>明細検索。 伝票の「明細行」を、種類をまたいで探す。 仕訳・経費・請求・発注・入金充当・支払充当・手形 条件が多いので、先に件数だけを数えて「何件あるか」を出し、 多すぎるときは絞ってもらってから一覧を出す。 いきなり数万件を描くと、画面が固まるためです。</td><td class="mem">/api/client.js /api/master/lookups /api/finance/details/sources /api/finance/details/count /api/finance/details/search /api/finance/details/breakdown</td></tr>
+<tr><td><code>DueScheduleView.jsx</code></td><td class="num">266</td><td>期日管理・資金繰り。 これから期日が来る入金と支払を 1 つに並べ、 「いつ、いくら出入りするか」と「残高がどう動くか」を見る。 集計の行を押すと、その月・その取引先の明細が下に出る (ドリルダウン)。 集計と明細で条件を同じにしてあるので、合計は必ず一致する。</td><td class="mem">/api/client.js /api/master/lookups /api/finance/due/overview${qs(applied /api/finance/due/alerts${qs({ /api/finance/due/detail${qs(detailQuery</td></tr>
+<tr><td><code>EbFormatView.jsx</code></td><td class="num">436</td><td>EB データ形式設定。 銀行ごとにファイルの並びが違うので、位置と長さを画面から決められるようにする。 既定として全銀 200 バイト固定長と、一般的な CSV の 2 つが入っている。</td><td class="mem">EbFormatView</td></tr>
+<tr><td><code>EbImportView.jsx</code></td><td class="num">438</td><td>EB 入金取込。 銀行の入出金明細を読み込み、振込依頼人名から取引先を突き止めて入金にする。 取込 : ファイルを選ぶ → 入金の行だけを取り込み、名義で自動判定する 不明 : 相手の分からない行に、似ている取引先を候補として出す 名義 : 一度確定した名義を覚えておく一覧 (次回から自動で一致する) ファイルはブラウザで読んで base64 で送る。Shift_JIS の復号はサーバーで行う。</td><td class="mem">EbImportView</td></tr>
+<tr><td><code>EdiView.jsx</code></td><td class="num">573</td><td>EDI 連携。 取引先や社内システムが出すファイルを、決めたレイアウトで読み取って 発注・検収として取り込む。設定・手動実行・実行ログをこの画面で扱う。</td><td class="mem">/api/edi/interfaces /api/edi/interfaces/${code} /api/edi/interfaces/${def.interfaceCode} /api/edi/interfaces/${r.interfaceCode}/run /api/edi/interfaces/validate /api/edi/jobs /api/edi/jobs/${jobLogId} /api/edi/notifications/${n.notificationId}/resend ほか 2</td></tr>
+<tr><td><code>EmployeeView.jsx</code></td><td class="num">515</td><td>社員マスタ。 給与計算・人員手配の土台になる。個人情報を扱うため、 参照・更新とも部門長・経理・役員・管理者に限られる (画面側でも隠す)。 所属・役職・基本給・在籍状況が変わったときは自動で人事履歴に残る。</td><td class="mem">/api/hr/employees /api/hr/employees/${e.employeeId} /api/hr/employees/${employee.employeeId}/history /api/hr/employees/${employeeId}/fixed-pays /api/hr/employees/${r.employeeId} /api/hr/employees/new /api/hr/employees/validate /api/hr/history/${r.historyId} ほか 2</td></tr>
+<tr><td><code>EstimateView.jsx</code></td><td class="num">591</td><td>積算。 単価マスタ・複合単価 (歩掛) から内訳を組み、 直接工事費 ─ 共通仮設費 ─ 現場管理費 ─ 一般管理費等 ─ 工事価格 の順に積み上げる。確定すると販売見積と実行予算へ出せる。</td><td class="mem">/api/construction/estimates /api/construction/estimates/${e.estimateId} /api/construction/estimates/${e.estimateId}/budget /api/construction/estimates/${e.estimateId}/cancel /api/construction/estimates/${e.estimateId}/fix /api/construction/estimates/${e.estimateId}/sales-quote /api/construction/estimates/${r.estimateId} /api/construction/estimates/masters ほか 4</td></tr>
+<tr><td><code>ExpenseEditView.jsx</code></td><td class="num">346</td><td>経費の申請入力。 費目を選ぶと勘定科目と税区分が自動で入る。 金額を入れるたびにサーバー側で税額を計算し直し、入力チェックの結果も同時に返す (計算の仕方を画面とサーバーで二重に持たないため)。</td><td class="mem">/api/expense /api/expense/${editId} /api/expense/${req.requestId} /api/expense/${saved.requestId}/submit /api/expense/validate /api/master/lookups</td></tr>
+<tr><td><code>ExpenseListView.jsx</code></td><td class="num">205</td><td>経費申請一覧。 検索して選び、右側で内容・承認ルート・履歴を見る。 操作 (提出・取下げ・削除) はここから行う。</td><td class="mem">/api/expense${qs /api/expense/${selectedId} /api/expense/${selectedId}/cancel /api/expense/${selectedId}/submit /api/master/lookups</td></tr>
+<tr><td><code>ExpenseReportView.jsx</code></td><td class="num">131</td><td>経費集計。 費目別・部門別の 2 つを並べて出す。 却下・取消・作成中は集計に入れない (サーバー側で除いている)。</td><td class="mem">/api/reports/expense-summary</td></tr>
+<tr><td><code>GeneralEditView.jsx</code></td><td class="num">212</td><td>新規申請 (稟議など)。 入力項目は申請種別マスタが決める。 種別を変えると項目が入れ替わるため、画面側に種別ごとの分岐は書かない。</td><td class="mem">/api/general /api/general/${editId} /api/general/${req.requestId} /api/general/${saved.requestId}/submit /api/general/validate /api/master/lookups /api/master/request-types</td></tr>
+<tr><td><code>GeneralListView.jsx</code></td><td class="num">180</td><td>申請一覧 (稟議など)。</td><td class="mem">/api/general${qs /api/general/${selectedId} /api/general/${selectedId}/cancel /api/general/${selectedId}/submit /api/master/request-types</td></tr>
+<tr><td><code>GroupBiView.jsx</code></td><td class="num">211</td><td>統合 BI。 会社ごとに接続を開き直して読み、グループ全体の商売を並べて見る。 連結パッケージ (消去仕訳まで入れたもの) とは別に、素早く見るための道具。 内部取引は消していないため、単純合算である点に注意。</td><td class="mem">/api/group/bi</td></tr>
+<tr><td><code>GroupCompanyView.jsx</code></td><td class="num">462</td><td>グループ会社。 会社ごとに別のデータベースを使う。この画面は統制データベースの 「どの会社が、どのサーバーの、どのデータベースを使うか」を管理する。 接続できるかどうかもここで確かめられる。</td><td class="mem">/api/group/companies /api/group/companies/${company.companyCode}/users /api/group/companies/${r.companyCode}/users /api/group/companies/new /api/group/companies/test /api/group/companies/validate /api/group/control-config</td></tr>
+<tr><td><code>GroupTaxView.jsx</code></td><td class="num">185</td><td>連結税務 (グループ通算の試算)。 黒字会社の所得と赤字会社の欠損を通算し、グループ全体の課税所得を求める。 欠損は黒字会社へ所得の比で配分する。 実際のグループ通算には、通算前の欠損金の切捨てや投資簿価修正など 多くの決まりがあるため、ここで出すのは「通算するとどれだけ変わるか」を 掴むための試算である。</td><td class="mem">/api/group/tax</td></tr>
+<tr><td><code>InventoryView.jsx</code></td><td class="num">312</td><td>在庫管理。 商品 × 在庫状態 (材料 / 仕掛 / 半製品 / 製品) ごとに数量と金額を持ち、 単価は移動平均で求める。入出庫はすべて履歴に残す。</td><td class="mem">/api/manufacturing/inventory /api/manufacturing/inventory/${kind} /api/manufacturing/inventory/moves /api/sales/products</td></tr>
+<tr><td><code>InvoiceView.jsx</code></td><td class="num">414</td><td>請求管理。 発行すると売上と売掛金が計上される。入金で消し込むと状態が進む。</td><td class="mem">/api/master/lookups /api/sales/invoices /api/sales/invoices/${inv.invoiceId} /api/sales/invoices/${inv.invoiceId}/${path} /api/sales/invoices/${inv.invoiceId}/issue /api/sales/invoices/${inv.invoiceId}/journal-preview /api/sales/invoices/${invoiceId} /api/sales/invoices/due-date ほか 2</td></tr>
+<tr><td><code>JournalView.jsx</code></td><td class="num">334</td><td>仕訳一覧・入力。 転記済みの仕訳は編集できない。訂正は赤伝 (貸借を反転した取消仕訳) で行う。</td><td class="mem">/api/accounting/journals${qs /api/accounting/journals/${selectedId} /api/accounting/journals/${selectedId}/post /api/accounting/journals/${selectedId}/reverse /api/accounting/journals/post-many</td></tr>
+<tr><td><code>JournalizeView.jsx</code></td><td class="num">187</td><td>経費の仕訳起票。 承認済みで未起票の申請を選び、仕訳の形を確かめてからまとめて起票する。 起票と同時に、支払うべき債務 (未払金) も作られる。</td><td class="mem">/api/accounting/journalize /api/accounting/journalize/${previewId}/preview /api/accounting/journalize/pending</td></tr>
+<tr><td><code>KeishinView.jsx</code></td><td class="num">764</td><td>経営事項審査。 完成工事高は工事マスタから、技術職員数は名簿から集める。 評点は換算表 (m_keishin_score_rule) に沿って試算する。 ここで出る評点は試算である。申請に使う前に、換算表が最新の告示と 合っているかを必ず確かめる必要がある。</td><td class="mem">/api/construction/construction-types/${editing.constTypeCode} /api/construction/engineers /api/construction/engineers/${e.engineerId} /api/construction/keishin /api/construction/keishin/${keishinId} /api/construction/keishin/${keishinId}/${path} /api/construction/keishin/${keishinId}/submit /api/construction/keishin/history ほか 3</td></tr>
+<tr><td><code>LedgerView.jsx</code></td><td class="num">188</td><td>総勘定元帳・補助簿。 科目を選ぶと、前期繰越から順に取引を並べ、残高を積み上げて出す。 相手科目も一緒に出して、その行が何の取引だったかを追えるようにする。</td><td class="mem">/api/master/lookups /api/reports/ledger /api/reports/sub-ledger</td></tr>
+<tr><td><code>LoginView.jsx</code></td><td class="num">207</td><td>ログイン画面。 会社を選んでから認証する。利用者マスタは会社ごとにあるため、 会社を決めないと誰を照合すればよいか決まらない。 Entra ID (Microsoft アカウント) でのサインインも、設定してあれば使える。 こちらはブラウザのリダイレクトで進むため、ボタンは画面遷移にする。 Entra ID から戻ったときの結果は、URL のクエリで受け取る。</td><td class="mem">/api/auth/bootstrap /api/auth/entra/link /api/auth/entra/start</td></tr>
+<tr><td><code>LotView.jsx</code></td><td class="num">500</td><td>製造ロット。 計画 → 製造指示 → 材料払出 → 工程完了 → 完成入庫 原価はロットに積み上がり、完成すると仕掛品から製品へ振り替わる。</td><td class="mem">/api/manufacturing/lot-processes/${process.lotProcessId}/complete /api/manufacturing/lots /api/manufacturing/lots/${lot.lotId} /api/manufacturing/lots/${lot.lotId}/${path} /api/manufacturing/lots/${lot.lotId}/complete /api/manufacturing/lots/${lotId} /api/manufacturing/lots/build /api/master/lookups ほか 1</td></tr>
+<tr><td><code>ManagementView.jsx</code></td><td class="num">268</td><td>管理会計。 費用を変動費と固定費に分け、限界利益・損益分岐点・安全余裕率を出す。 区分していない費用科目があると数字が歪むため、画面で注意を出す。</td><td class="mem">/api/bi/management</td></tr>
+<tr><td><code>MasterView.jsx</code></td><td class="num">1,037</td><td>マスタ保守。 勘定科目・部門・利用者・取引先・経費費目・承認ルート・申請種別・ システム設定・業態・機能表示設定を 1 つの画面でタブに分けて扱う。</td><td class="mem">/api/master/accounts /api/master/accounts${qs /api/master/accounts/${encodeURIComponent /api/master/approval-rules /api/master/business-types /api/master/categories /api/master/categories${qs /api/master/categories/${encodeURIComponent ほか 15</td></tr>
+<tr><td><code>MrpView.jsx</code></td><td class="num">196</td><td>所要量計算 (MRP)。 確定した生産計画を部品表に沿って展開し、在庫と入荷予定を差し引いて 正味所要量を出す。自社製造の分はそのまま製造ロットに落とせる。</td><td class="mem">/api/manufacturing/mrp/run /api/manufacturing/mrp/runs /api/manufacturing/mrp/runs/${runId}/release /api/manufacturing/mrp/runs/${runId}/results /api/manufacturing/plans</td></tr>
+<tr><td><code>NoteView.jsx</code></td><td class="num">505</td><td>手形・債権管理。 受取手形・支払手形・でんさい・ファクタリングを 1 枚ずつ管理する。 左に一覧、右に選んだ 1 枚の中身と、そこで行える操作を出す。 操作は状態によって変わる。保有中のものだけが動かせて、 決済・裏書・割引が済んだものは記録を見るだけになる。</td><td class="mem">/api/client.js /api/finance/notes/options /api/master/lookups /api/finance/notes${qs(applied /api/finance/notes/${selectedId} /api/finance/notes/${note.noteId}/cancel /api/finance/notes/${path}${qs({ /api/finance/notes/open-payables${qs({ /api/finance/notes/${mode} /api/finance/notes/${note.noteId}/${mode}</td></tr>
+<tr><td><code>PayableView.jsx</code></td><td class="num">442</td><td>債務・支払管理。 左で「まだ払っていない債務」を選び、まとめて支払データにする。 確定すると 借) 未払金 / 貸) 預金 の仕訳ができ、債務が消し込まれる。 確定した支払は、全銀協フォーマットの振込データとして書き出せる。</td><td class="mem">/api/master/lookups /api/payment/payables /api/payment/payments /api/payment/payments/${paymentId} /api/payment/payments/${paymentId}/confirm /api/payment/payments/${paymentId}/zengin</td></tr>
+<tr><td><code>PayrollView.jsx</code></td><td class="num">479</td><td>給与計算。 年月ごとに 1 件の給与計算を作る → 在籍している社員を並べ、支給と控除を計算する → 勤務日数・時間外時間・その他控除を直してから再計算する → 確定すると金額が固定され、給与仕訳が起票される 所得税は源泉徴収税額表を持たず、年間の税額を 12 で割る概算です。 年末調整で精算する前提のため、税額表とは 1 円単位で一致しません。</td><td class="mem">/api/hr/payroll-details/${detailId} /api/hr/payrolls /api/hr/payrolls/${p.payrollId} /api/hr/payrolls/${p.payrollId}/calculate /api/hr/payrolls/${p.payrollId}/fix /api/hr/payrolls/${payrollId}/input /api/hr/payrolls/${selectedId}</td></tr>
+<tr><td><code>ProcessView.jsx</code></td><td class="num">348</td><td>工程マスタと標準工順。 工程には賃率と製造経費率を持たせ、ロットの工程完了時にこれを使って原価を積む。 標準工順は「製品ごとに、どの工程を何時間かけるか」の並び。</td><td class="mem">/api/manufacturing/processes /api/manufacturing/processes${includeInactive /api/manufacturing/processes/${p.processCode} /api/manufacturing/products/${productCode}/processes /api/master/lookups /api/sales/products</td></tr>
+<tr><td><code>ProductView.jsx</code></td><td class="num">440</td><td>商品マスタ。 単品・セット品・加工品の 3 種類を扱う。セット品と加工品は構成品を登録すると、 その積み上げ + 加工費が原価になる。仕入先は商品ごとに複数登録できる。</td><td class="mem">/api/master/lookups /api/sales/products /api/sales/products/${code} /api/sales/products/${p.productCode} /api/sales/products/new /api/sales/products/refresh-costs /api/sales/products/validate</td></tr>
+<tr><td><code>ProductionPlanView.jsx</code></td><td class="num">288</td><td>生産計画 (基準生産計画)。 「いつまでに何をいくつ作るか」を並べ、確定すると 所要量計算 (MRP) と設備負荷の計算にかけられるようになる。</td><td class="mem">/api/manufacturing/mrp/run /api/manufacturing/plans /api/manufacturing/plans/${p.planId} /api/manufacturing/plans/${p.planId}/fix /api/manufacturing/plans/${p.planId}/load /api/manufacturing/plans/${r.planId} /api/master/lookups /api/sales/products</td></tr>
+<tr><td><code>ProjectCostView.jsx</code></td><td class="num">343</td><td>工事原価管理。 工事ごとに、実行予算に対して原価がどれだけ消化されたかを並べる。 共通費の配賦もこの画面から実行する。</td><td class="mem">/api/construction/allocation/${allocationId}/lines /api/construction/allocation/${id}/cancel /api/construction/allocation/calculate /api/construction/allocation/execute /api/construction/allocation/history /api/construction/allocation/rules /api/construction/projects/cost /api/master/lookups</td></tr>
+<tr><td><code>ProjectLaborView.jsx</code></td><td class="num">308</td><td>工数入力。 誰がどの工事に何時間かかったかを日ごとに入れ、 月末にまとめて労務費として未成工事支出金へ振り替える。</td><td class="mem">/api/construction/labor /api/construction/labor/${l.laborId} /api/construction/labor/default-rate /api/construction/labor/pending /api/construction/labor/transfer /api/construction/labor/validate /api/construction/projects/open /api/master/lookups</td></tr>
+<tr><td><code>ProjectProgressView.jsx</code></td><td class="num">412</td><td>出来高査定と工事進行基準の収益計上。 月ごとに累計の出来高率を査定し、確定する。 工事進行基準の工事は、その進捗率で当期の収益と原価を計上する。</td><td class="mem">/api/construction/progress /api/construction/progress/${g.progressId} /api/construction/progress/${g.progressId}/fix /api/construction/progress/new /api/construction/projects /api/construction/projects/open /api/construction/revenue /api/construction/revenue/calculate ほか 1</td></tr>
+<tr><td><code>ProjectView.jsx</code></td><td class="num">756</td><td>工事管理。 工事マスタと実行予算 (版管理) をここで扱う。 原価は仕訳の工事コードに集まり、完成時に完成工事原価へ振り替える。</td><td class="mem">/api/construction/budgets /api/construction/budgets/${b.budgetId} /api/construction/budgets/${b.budgetId}/fix /api/construction/budgets/${r.budgetId} /api/construction/budgets/validate /api/construction/projects /api/construction/projects/${p.projectId} /api/construction/projects/${p.projectId}/cancel-completion ほか 9</td></tr>
+<tr><td><code>PurchaseOrderView.jsx</code></td><td class="num">466</td><td>発注管理。 見積 → 発注確定 → 検収 の流れを 1 画面で扱う。 検収すると費用の仕訳が起票され、取引先への債務 (未払金) ができる。</td><td class="mem">/api/master/lookups /api/procurement/orders /api/procurement/orders/${o.purchaseOrderId} /api/procurement/orders/${o.purchaseOrderId}/${path} /api/procurement/orders/${order.purchaseOrderId}/receipt-preview /api/procurement/orders/${order.purchaseOrderId}/receive /api/procurement/orders/${purchaseOrderId} /api/procurement/orders/from-quotation/${quotationId} ほか 3</td></tr>
+<tr><td><code>QuotationView.jsx</code></td><td class="num">400</td><td>見積管理。 申請に対して取引先ごとの見積を登録し、比較して 1 件を採用する。 採用すると、同じ申請の他の見積は自動的に不採用になる。</td><td class="mem">/api/master/lookups /api/procurement/quotations /api/procurement/quotations/${q.quotationId} /api/procurement/quotations/${q.quotationId}/adopt /api/procurement/quotations/${q.quotationId}/reject /api/procurement/quotations/${q.quotationId}/reset /api/procurement/quotations/${quotationId} /api/procurement/quotations/by-request/${requestId} ほか 1</td></tr>
+<tr><td><code>ReceiptView.jsx</code></td><td class="num">376</td><td>入金管理。 得意先ごとに入金を登録し、未入金の請求書へ充当して売掛金を消し込む。 充当先は期日の古い順に自動で割り当て、必要なら手で直す。</td><td class="mem">/api/master/lookups /api/sales/receipts /api/sales/receipts/${r.receiptId} /api/sales/receipts/${r.receiptId}/cancel-confirm /api/sales/receipts/${r.receiptId}/confirm /api/sales/receipts/${receiptId} /api/sales/receipts/candidates /api/sales/receipts/journal-preview ほか 2</td></tr>
+<tr><td><code>ReportLayoutView.jsx</code></td><td class="num">24</td><td>帳票レイアウト設定 (メニューから開くほう)。 帳票を選べるので、まとめて整えたいときに使う。</td><td class="mem">ReportLayoutView</td></tr>
+<tr><td><code>SalesProfitView.jsx</code></td><td class="num">157</td><td>粗利管理。 販売見積で見込んだ粗利と、そこから展開した請求・発注で出た実績粗利を並べる。 差が出た案件がひと目で分かるようにする。</td><td class="mem">/api/master/lookups /api/sales/quotations/profit</td></tr>
+<tr><td><code>SalesQuotationView.jsx</code></td><td class="num">476</td><td>販売見積。 明細ごとに「いくらで売るか」と「どこからいくらで引くか」を並べて入力し、 その場で粗利が見えるようにする。受注したら発注と請求へ展開できる。</td><td class="mem">/api/master/lookups /api/sales/invoices /api/sales/products /api/sales/quotations /api/sales/quotations/${q.salesQuotationId} /api/sales/quotations/${q.salesQuotationId}/${path} /api/sales/quotations/${q.salesQuotationId}/invoice /api/sales/quotations/${q.salesQuotationId}/orders ほか 5</td></tr>
+<tr><td><code>StatementView.jsx</code></td><td class="num">128</td><td>損益計算書・貸借対照表。 行の種類 (section / detail / subtotal / total / blank) は サーバーが決めて返すので、ここでは見た目を当てるだけにする。</td><td class="mem">/api/master/lookups /api/reports/${tab</td></tr>
+<tr><td><code>SubcontractView.jsx</code></td><td class="num">450</td><td>外注加工 (委託生産)。 作成 → 発注 → 材料支給 → 受入 材料を支給すると在庫から出ていき、受け入れると (支給材料 + 加工賃) ÷ 良品数 を単価として在庫に戻る。</td><td class="mem">/api/manufacturing/processes /api/manufacturing/subcontracts /api/manufacturing/subcontracts/${r.subcontractId} /api/manufacturing/subcontracts/${s.subcontractId} /api/manufacturing/subcontracts/${s.subcontractId}/${path} /api/manufacturing/subcontracts/${subcontract.subcontractId}/receive /api/manufacturing/workcenters /api/master/lookups ほか 1</td></tr>
+<tr><td><code>TaskView.jsx</code></td><td class="num">602</td><td>作業依頼。 「誰に何をいつまでに」を登録し、担当者が状態と進捗を更新していく。 承認をもらう申請 (汎用申請) とは目的が違い、日々の作業を割り当てて追いかけるためのもの。 新規 → 担当割当 → 対応中 → 確認待ち → 完了 → 終了</td><td class="mem">/api/board/tasks /api/board/tasks/${r.taskId} /api/board/tasks/${t.taskId} /api/board/tasks/${t.taskId}/cancel /api/board/tasks/${task.taskId}/comments /api/board/tasks/${task.taskId}/progress /api/board/tasks/new /api/board/tasks/related ほか 3</td></tr>
+<tr><td><code>TaxReturnView.jsx</code></td><td class="num">642</td><td>税務申告。 消費税額試算表 : 税区分ごとの課税標準・消費税額 (帳簿値と理論値の差も出す) 消費税申告書 : 原則課税 / 簡易課税 法人税申告書 : 別表四 (当期利益 → 所得金額) と税額計算 計算はいつでもやり直せます。提出した内容は「確定」として保存します。</td><td class="mem">/api/tax/consumption /api/tax/consumption/save /api/tax/consumption/trial-balance /api/tax/corporate /api/tax/corporate/adjustments /api/tax/corporate/save /api/tax/returns /api/tax/returns/${period.fiscalYear}/CONSUMPTION ほか 3</td></tr>
+<tr><td><code>TrialBalanceView.jsx</code></td><td class="num">139</td><td>合計残高試算表。 期首残高 + 期間中の借方・貸方 → 残高。借方合計と貸方合計が一致するかを一番上に出す。</td><td class="mem">/api/master/lookups /api/reports/trial-balance${qs</td></tr>
+<tr><td><code>VarianceView.jsx</code></td><td class="num">165</td><td>予実対比。 予算と実績を並べ、差異と達成率を見る。 差異の符号は科目の性質で意味が変わるため、 「望ましい方向か」で色分けする (収益は超過が良く、費用は未消化が良い)。</td><td class="mem">/api/bi/variance /api/master/lookups</td></tr>
+<tr><td><code>VoucherView.jsx</code></td><td class="num">274</td><td>振替伝票入力。 紙の伝票と同じく、借方と貸方を左右に並べて入れる。 中身は仕訳と同じなので、保存すると仕訳一覧に出る。</td><td class="mem">/api/accounting/journals /api/accounting/journals/${saved.journalId}/post /api/master/lookups</td></tr>
+<tr><td><code>WithholdingView.jsx</code></td><td class="num">243</td><td>源泉徴収票。 その年に確定した給与を社員ごとに集計して作る。 一度確定した票は作り直しの対象から外れるため、 年末調整をやり直したいときは作成前に給与側を直す。</td><td class="mem">/api/hr/withholding /api/hr/withholding/${r.slipId}/fix /api/hr/withholding/years</td></tr>
+<tr><td><code>WorkcenterLoadView.jsx</code></td><td class="num">311</td><td>設備負荷 (山積み)。 生産計画を工順に展開し、作業区ごと・日ごとの必要時間を積む。 能力を超えた日は赤で出し、山崩しの判断に使えるようにする。</td><td class="mem">/api/manufacturing/plans /api/manufacturing/plans/${planId}/load /api/manufacturing/workcenters /api/manufacturing/workcenters/${w.workcenterCode} /api/master/lookups</td></tr>
+</table>
+
+<h3>7-4. 量産中に気をつけたこと</h3>
+
+<table>
+<tr><th style="width:250px">やったこと</th><th>理由</th></tr>
+<tr><td><b>1 本目を何度も見返す</b></td>
+  <td>3 本目くらいで「やっぱりこう書きたい」が出る。
+      <b>そのときに 1 本目に戻って直す。</b>20 本書いてからでは遅い</td></tr>
+<tr><td><b>コピーしてから直す</b></td>
+  <td>ゼロから書くと、書き方が少しずつずれていく</td></tr>
+<tr><td><b>似ているものを続けて作る</b></td>
+  <td>「一覧して選んで編集」という形は 30 本ある。まとめて作ると速い</td></tr>
+<tr><td><b>コメントは最初に書く</b></td>
+  <td>各ファイルの先頭に<b>「この画面は何をするところか」</b>を必ず書いた。
+      <b>これが後日いちばん役に立ちました</b></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s13"><span class="stepbadge">工程 8</span> テストを書く</h2>
+
+<h3>8-1. 何をテストしたか</h3>
+
+<p>
+<b>全部はテストしていません。</b>「間違えたら困る度合い」が高いところだけです。
+</p>
+
+<table class="files">
+<tr><th style="width:230px">ファイル</th><th class="num" style="width:70px">行</th><th>役割</th><th style="width:230px">主な公開名</th></tr>
+<tr><td><code>context.test.js</code></td><td class="num">48</td><td>リクエストごとのサービス一式。 ここで作る入れ物は req.ctx へそのまま展開される。 req.ctx = { sessionId, user, company, ...servicesFor(company) } そのため、この入れ物に company という名前があると 「いま開いている会社」を上書きしてしまい、 会社コードもデータベース名も取れなくなる (実際に起きた不具合)。</td><td class="mem"></td></tr>
+<tr><td><code>database.test.js</code></td><td class="num">117</td><td>SQL の組み立て。 C# 版の SQL をそのまま持ってこられるよう `@Name` を書けるようにし、 実行時に ODBC の `?` へ直している。文字列リテラルやコメントの中の `@` や、 `@@ROWCOUNT` のような組み込み変数を書き換えてしまうと SQL が壊れるため、 そこを重点的に確かめる。</td><td class="mem"></td></tr>
+<tr><td><code>dates.test.js</code></td><td class="num">99</td><td>日付の計算。 締日・支払月・支払日から支払期日を求める部分は、月末の扱いを間違えると 支払が 1 か月ずれる。月の日数が違う組み合わせを重点的に確かめる。</td><td class="mem"></td></tr>
+<tr><td><code>estimate.test.js</code></td><td class="num">151</td><td>積算 (工事の見積)。 直接工事費 → 共通仮設費 → 現場管理費 → 一般管理費等 の順に、 前の段階までの合計へ率を掛けて積み上げる。掛ける相手を間違えると 工事価格がまるごとずれるため、各段の土台を固定して確かめる。</td><td class="mem"></td></tr>
+<tr><td><code>oidc.test.js</code></td><td class="num">271</td><td>OpenID Connect (Entra ID) の検証。 ID トークンの検証はここを 1 か所でも緩めると、他人が作ったトークンを 通してしまう。実際に RSA の鍵を作ってトークンに署名し、 「正しいものは通り、少しでも違えば弾く」ことを確かめる。</td><td class="mem"></td></tr>
+<tr><td><code>payroll.test.js</code></td><td class="num">256</td><td>給与計算。 社会保険料は等級表から標準報酬月額を引き、労使折半して切り捨てる。 所得税は源泉徴収税額表を持たず、年間の税額を 12 で割る概算である (年末調整で精算する前提。設計書の制約事項にも記載している)。</td><td class="mem"></td></tr>
+<tr><td><code>tax.test.js</code></td><td class="num">171</td><td>消費税の計算。 C# 版は decimal で計算している。JavaScript の数値は倍精度浮動小数点なので、 同じ式をそのまま書くと 1 円ずれる。整数に直して計算していることを確かめる。</td><td class="mem"></td></tr>
+<tr><td><code>zengin.test.js</code></td><td class="num">136</td><td>全銀協 総合振込フォーマット。 1 レコード 120 バイト固定・Shift_JIS・改行は CRLF。 桁がずれると銀行が受け付けないため、長さと詰め方を厳密に確かめる。</td><td class="mem"></td></tr>
+</table>
+
+<table>
+<tr><th style="width:230px">テストした</th><th>しなかった</th></tr>
+<tr><td>
+  ・消費税の計算<br>
+  ・給与の計算<br>
+  ・締日と支払期日<br>
+  ・銀行データの形式<br>
+  ・SQL の組み立て<br>
+  ・ログインの検証
+</td><td>
+  ・画面の見た目<br>
+  ・一覧の並び順<br>
+  ・ボタンの配置<br><br>
+  <span class="sub">これらは<b>見れば分かる</b>ので、
+  テストを書く手間に見合いません</span>
+</td></tr>
+</table>
+
+<h3>8-2. テストの書き方</h3>
+
+<pre><b>import</b> test <b>from</b> 'node:test';          <span class="c">// Node.js に元から入っている</span>
+<b>import</b> assert <b>from</b> 'node:assert/strict';
+
+test('税込 1,100 円・10% の消費税は 100 円', () =&gt; {
+  assert.equal(taxFromGross(1100, 0.10), <b>100</b>);
+});</pre>
+
+<p>実行は 1 行です。</p>
+
+<pre>$ npm test
+ℹ tests 122
+ℹ pass  122
+ℹ fail  0</pre>
+
+<h3>8-3. テストで見つかった不具合</h3>
+
+<table>
+<tr><th style="width:230px">見つかったこと</th><th>影響</th></tr>
+<tr><td>復興特別所得税の切り捨て</td>
+  <td><b>給与が 100 円ずれていた。</b>
+      <code>100,000 × 1.021</code> が <code>102,099.999…</code> になっていたため</td></tr>
+</table>
+
+<div class="ok"><b>1 件でも、書いた価値はありました</b>
+給与が 100 円ずれるのは、<b>そのまま振り込まれれば実害</b>です。
+そして<b>画面を見ているだけでは絶対に気づけません。</b><br>
+テストは「バグを全部なくす」ためではなく、
+<b>「見ただけでは分からない種類の間違い」を見つけるため</b>に書きます。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s14"><span class="stepbadge">工程 9</span> 配る</h2>
+
+<h3>9-1. 最初の目標</h3>
+
+<div class="goal">別の PC で、コマンドを 1 つ実行すれば使えるようになる。</div>
+
+<h3>9-2. 用意したもの</h3>
+
+<table>
+<tr><th style="width:250px">ファイル</th><th>役割</th><th style="width:130px">管理者権限</th></tr>
+<tr><td><code>installer\precheck.cmd</code></td>
+  <td><b>足りないものを調べるだけ。</b>何も変更しない</td><td>不要</td></tr>
+<tr><td><code>installer\install-prereq.cmd</code></td>
+  <td>Node.js と ODBC ドライバーを入れる</td><td><b>必要</b></td></tr>
+<tr><td><code>db\install-sqlexpress.cmd</code></td>
+  <td>SQL Server を入れる</td><td><b>必要</b></td></tr>
+<tr><td><code>install.cmd</code></td>
+  <td><b>本体を入れる</b></td><td>不要</td></tr>
+<tr><td><code>start.cmd</code></td><td>起動する</td><td>不要</td></tr>
+</table>
+
+<div class="note"><b>「調べるだけ」を別に用意した理由</b>
+入れ始めてから「Node.js がありません」と言われるのが、いちばん困ります。<br>
+<b>先に全部調べて、足りないものと対処を表で出す</b>ようにしました。
+何も変更しないので、気軽に何度でも実行できます。
+</div>
+
+<h3>9-3. install.cmd がやること</h3>
+
+<table>
+<tr><th style="width:60px">順</th><th style="width:230px">やること</th><th>備考</th></tr>
+<tr><td>1</td><td>Node.js があるか確かめる</td><td>無ければここで止める</td></tr>
+<tr><td>2</td><td>ファイルを複写する</td>
+  <td><b>設定・証憑・出力は上書きしない</b> (更新時に消えては困る)</td></tr>
+<tr><td>3</td><td>部品を取得する</td><td><code>npm install</code></td></tr>
+<tr><td>4</td><td>画面を組み立てる</td><td><code>vite build</code></td></tr>
+<tr><td>5</td><td>データベースを確かめる</td><td>無ければ作る</td></tr>
+<tr><td>6</td><td>ショートカットを作る</td><td>デスクトップとスタートメニュー</td></tr>
+</table>
+
+<h3>9-4. 起動は自動ではありません</h3>
+
+<div class="warn"><b>これは知っておいてください</b>
+このシステムは<b>Windows のサービスとして登録されていません。</b><br>
+PC を再起動すると<b>止まったままです。</b>
+<code>start.cmd</code> か、デスクトップのショートカットから<b>明示的に起動する</b>必要があります。<br><br>
+（SQL Server の方はサービスなので、自動で復帰します。
+「データベースは動いているのに画面が出ない」のは、たいていこれが理由です）
+</div>
+
+<table>
+<tr><th style="width:250px">自動で起動させたい場合</th><th>やり方</th></tr>
+<tr><td>サインインしたら起動</td>
+  <td><code>start.cmd</code> のショートカットを <code>shell:startup</code> フォルダに置く</td></tr>
+<tr><td>PC 起動で常駐</td>
+  <td>タスクスケジューラに「コンピューターの起動時」で登録する。
+      <b>サインインしなくても動く</b></td></tr>
+</table>
+
+<h3>9-5. 実際にかかった時間</h3>
+
+<table>
+<tr><th style="width:230px">工程</th><th class="num" style="width:150px">目安</th><th>内訳</th></tr>
+<tr><td>0. 技術を決める</td><td class="num">数時間</td><td>接続の部品で 3 回やり直した分を含む</td></tr>
+<tr><td>1. フォルダを作る</td><td class="num">30 分</td><td>考える時間がほとんど</td></tr>
+<tr><td><b>2. つなぐ</b></td><td class="num"><b>半日</b></td><td><b>ここが最大</b></td></tr>
+<tr><td>3〜5. 土台</td><td class="num">半日</td><td>受け口・画面・ログイン</td></tr>
+<tr><td>6. 1 本目</td><td class="num">数時間</td><td>型を決める</td></tr>
+<tr><td><b>7. 量産</b></td><td class="num"><b>1 日</b></td><td>128 ファイル。<b>考えることは少ない</b></td></tr>
+<tr><td>8. テスト</td><td class="num">数時間</td><td>122 件</td></tr>
+<tr><td>9. 配る</td><td class="num">数時間</td><td>導入の道具と説明書</td></tr>
+</table>
+
+<div class="note"><b>※ 前提</b>
+これは<b>「作るものが完全に決まっていた」</b>場合の時間です。
+既存の Windows アプリ版があり、画面も業務ルールもデータベースも決まっていました。<br>
+<b>ゼロから業務を決めるところから始めると、その部分に何倍もの時間がかかります。</b>
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s15">15. つまずきどころ集</h2>
+
+<div class="lead">
+<p>
+実際にぶつかったものだけを挙げます。<b>どれも最初は原因が分かりませんでした。</b>
+</p>
+</div>
+
+<h3>15-1. SQL に値を直接書いてはいけない</h3>
+
+<div class="side">
+<div class="sidecol">
+<div class="sidehead ng">✕ 危ない書き方</div>
+<pre><b>const</b> sql = `SELECT * FROM m_user
+             WHERE LoginId = '${id}'`;</pre>
+<p class="sidenote">
+利用者が ID 欄に
+<code>' OR 1=1 --</code>
+と打つと、<b>全員分が返ります。</b><br>
+<code>'; DROP TABLE m_user; --</code>
+なら<b>表そのものが消えます。</b>
+</p>
+</div>
+<div class="sidecol">
+<div class="sidehead ok2">○ 正しい書き方</div>
+<pre><b>const</b> sql = 'SELECT * FROM m_user WHERE LoginId = @Id';
+<b>await</b> db.query(sql, { Id: id });</pre>
+<p class="sidenote">
+<b>値と命令文を、別々に渡す。</b><br>
+何を打たれても<b>ただの文字</b>として扱われ、
+命令として解釈されることはありません。
+</p>
+</div>
+</div>
+
+<div class="warn"><b>このシステムでは、そもそも危ない書き方ができません</b>
+<code>db.query()</code> は<b>値を別に受け取る形しか用意していません。</b><br>
+「気をつける」ではなく<b>「できないようにする」</b>のが確実です。
+</div>
+
+<h3>15-2. <code>"0"</code> が「はい」になる</h3>
+
+<pre><b>if</b> (row.IsActive) { <span class="c">/* 有効な人だけの処理 */</span> }
+
+<span class="c">// row.IsActive は "0" (文字) で返ってくる</span>
+<span class="c">// JavaScript では「空でない文字」はすべて真</span>
+<span class="c">// → 無効な人も、有効として扱われる</span></pre>
+
+<table>
+<tr><th style="width:230px">何が起きるか</th><th>対策</th></tr>
+<tr><td>退職者がログインできてしまう<br>無効にした取引先が一覧に出る</td>
+  <td><b>例外なく <code>bool()</code> を通す。</b>
+      「たぶん大丈夫」で 1 か所でも飛ばすと、そこが必ずバグになります</td></tr>
+</table>
+
+<h3>15-3. 同じ名前を付けると、黙って上書きされる</h3>
+
+<div class="warn"><b>このシステムで実際に起きた、いちばん厄介な不具合です</b></div>
+
+<pre>req.ctx = { …, <b>company</b>, ...servicesFor(company) };
+
+<span class="c">// servicesFor(...) が返すものの中にも company という名前があった</span>
+<span class="c">// → 後ろが勝つので、会社の情報が「会社マスタの担当」に置き換わった</span></pre>
+
+<table>
+<tr><th style="width:230px">項目</th><th>内容</th></tr>
+<tr><td>症状</td>
+  <td><b>ログインはできる。でも画面を再読み込みすると、ログイン画面に戻る。</b><br>
+      エラーメッセージは一切出ない</td></tr>
+<tr><td>見えた手がかり</td>
+  <td>サーバーの記録に
+      <code>データベース "undefined" を開けません</code></td></tr>
+<tr><td>原因</td>
+  <td>会社の情報が別物に置き換わり、<b>データベース名が分からなくなっていた</b></td></tr>
+<tr><td>なぜ気づきにくかったか</td>
+  <td>ログインした直後は別の経路を通るので<b>正常に動く。</b>
+      <b>再読み込みしたときだけ</b>おかしくなる</td></tr>
+<tr><td>直し方</td>
+  <td>名前を <code>companyMaster</code> に変えた。<br>
+      さらに<b>「接続先が空なら、その場で分かる文言で止める」</b>ようにし、
+      同じ間違いを見つけるテストを置いた</td></tr>
+</table>
+
+<div class="note"><b>教訓</b>
+JavaScript は<b>同じ名前があっても警告を出しません。</b>黙って後ろを採用します。
+（C# ならコンパイル時にエラーになります）<br><br>
+だから<b>「おかしな値のまま先へ進ませない」</b>関所を置くことが効きます。
+このときも、<b>原因の特定にいちばん効いたのは、その関所を足したこと</b>でした。
+</div>
+
+<h3>15-4. 長い文字の列は、SELECT の最後に置く</h3>
+
+<div class="side">
+<div class="sidecol">
+<div class="sidehead ng">✕ 落ちる</div>
+<pre>SELECT BulletinId, <b>Body</b>, Title,
+       PublishedAt
+FROM t_bulletin</pre>
+<p class="sidenote"><code>記述子のインデックスが無効です</code><br>
+という、意味の分からないエラーになります。</p>
+</div>
+<div class="sidecol">
+<div class="sidehead ok2">○ 通る</div>
+<pre>SELECT BulletinId, Title,
+       PublishedAt, <b>Body</b>
+FROM t_bulletin</pre>
+<p class="sidenote"><b>長い文字の列 (本文・備考) を最後に</b>
+回すだけで通ります。</p>
+</div>
+</div>
+
+<p>
+<code>odbc</code> の制約です。理屈は分かりにくいですが、<b>覚えておけば 10 秒で直ります。</b>
+このシステムでは 4 か所で発生しました（掲示の本文、作業依頼の説明、コメント、EDI 通知の本文）。
+</p>
+
+<h3>15-5. 待つのを忘れると、中身の代わりに「引換券」が入る</h3>
+
+<pre><b>const</b> rows = db.query(sql);        <span class="c">// ✕ await を忘れた</span>
+console.log(rows.length);          <span class="c">// → undefined</span>
+
+<b>const</b> rows = <b>await</b> db.query(sql);  <span class="c">// ○</span></pre>
+
+<div class="termbox">
+<b>なぜこうなるのか</b> —
+データベースへの問い合わせは<b>時間がかかります</b>。
+JavaScript は待たずに先へ進む仕組みになっていて、
+その場では<b>「あとで結果をお渡しします」という引換券</b>だけを返します。<br>
+<code>await</code> は<b>「引換券を、実物と交換してから進む」</b>という意味です。
+</div>
+
+<p>
+画面に <code>[object Promise]</code> と表示されたら、<b>ほぼこれです。</b>
+</p>
+
+<h3>15-6. 「読み込み中」の追い越し</h3>
+
+<table>
+<tr><th style="width:230px">起きること</th><th>対策</th></tr>
+<tr><td>条件を素早く 2 回変えると、<b>1 回目の結果があとから届いて</b>
+  新しい結果を上書きする</td>
+  <td>読み込みに番号を振り、<b>自分が最新でなければ結果を捨てる</b>
+      (<code>useAsync</code> の中でやっています)</td></tr>
+</table>
+
+<h3>15-7. 並べる順を間違えると、API が全部止まる</h3>
+
+<pre>app.get('/*', 画面を返す);        <span class="c">// ← これを先に書くと</span>
+app.use('/api/auth', authRouter); <span class="c">// ← ここまで届かない</span></pre>
+
+<p>
+<b>細かい指定を先に、大まかな指定を後に。</b>これだけです。
+</p>
+
+<h3>15-8. 設定ファイルの円記号</h3>
+
+<div class="side">
+<div class="sidecol">
+<div class="sidehead ng">✕</div>
+<pre>{ "sqlServer": "SRV01<b>\</b>SQLEXPRESS" }</pre>
+<p class="sidenote">読み込みに失敗し、<b>黙って既定値で起動</b>します。</p>
+</div>
+<div class="sidecol">
+<div class="sidehead ok2">○</div>
+<pre>{ "sqlServer": "SRV01<b>\\</b>SQLEXPRESS" }</pre>
+<p class="sidenote">JSON では円記号を <b>2 つ重ねます。</b></p>
+</div>
+</div>
+
+<h3>15-9. まとめ — 最初から入れておくと得なもの</h3>
+
+<table>
+<tr><th style="width:250px">仕掛け</th><th>防げること</th></tr>
+<tr><td><b>値を別に渡す形しか用意しない</b></td><td>15-1 (SQL の乗っ取り)</td></tr>
+<tr><td><b>取った値は必ず型変換を通す</b></td><td>15-2 (型の取り違え)</td></tr>
+<tr><td><b>おかしな値で先へ進ませない関所</b></td><td>15-3 (原因の特定が一気に楽になる)</td></tr>
+<tr><td><b>エラーに必ず「どこで」を残す</b></td><td>全部。原因を探す時間が桁違いに減る</td></tr>
+<tr><td><b>計算にはテストを書く</b></td><td>6-5 (見ただけでは気づけない間違い)</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s16">16. 用語じてん</h2>
+
+<p>この本と、ソースコードに出てくる言葉です。</p>
+
+<h3>16-1. 全体の仕組み</h3>
+
+<table class="dict">
+<tr><td class="w">サーバー</td>
+  <td>「考えて、覚えておく」役のプログラム。会社の 1 台の PC で動き続ける。
+      <b>人ではなくプログラムを指します</b></td></tr>
+<tr><td class="w">API<br><span class="sub">エーピーアイ</span></td>
+  <td><b>頼みごとの受け口。</b>
+      「経費申請の一覧をください」「これを保存してください」といった依頼の窓口。
+      このシステムには 469 個あります</td></tr>
+<tr><td class="w">HTTP<br><span class="sub">エイチティーティーピー</span></td>
+  <td>ブラウザとサーバーの話し方の決まり。ホームページを見るときと同じもの</td></tr>
+<tr><td class="w">JSON<br><span class="sub">ジェイソン</span></td>
+  <td>データの書き表し方。<code>{ "名前": "値" }</code> の形</td></tr>
+<tr><td class="w">ポート</td>
+  <td>1 台の PC の中の「部屋番号」。このシステムは <b>5180 番</b>を使います。
+      別のプログラムが同じ番号を使っていると起動できません</td></tr>
+<tr><td class="w">Cookie<br><span class="sub">クッキー</span></td>
+  <td>ブラウザが覚えておく小さな札。ここでは<b>ログイン中の目印</b>に使います</td></tr>
+</table>
+
+<h3>16-2. データベース</h3>
+
+<table class="dict">
+<tr><td class="w">SQL<br><span class="sub">エスキューエル</span></td>
+  <td>データベースへの命令文</td></tr>
+<tr><td class="w">表（テーブル）</td>
+  <td>Excel のシートのようなもの。<code>m_user</code>（利用者）、
+      <code>t_journal</code>（仕訳）など。<br>
+      <b><code>m_</code> は変わりにくいもの</b>（マスタ）、
+      <b><code>t_</code> は日々増えるもの</b>（取引）</td></tr>
+<tr><td class="w">トランザクション</td>
+  <td><b>「全部やるか、全部やらないか」</b>にまとめる仕組み。
+      途中で失敗したら自動で元に戻る</td></tr>
+<tr><td class="w">インスタンス</td>
+  <td>1 台の PC で動く SQL Server の「1 セット」。
+      <code>.\SQLEXPRESS</code> のように名前を付けて区別する</td></tr>
+<tr><td class="w">ODBC<br><span class="sub">オーディービーシー</span></td>
+  <td>データベースにつなぐための<b>共通の規格</b>。これを使う部品を選びました</td></tr>
+</table>
+
+<h3>16-3. プログラムの言葉</h3>
+
+<table class="dict">
+<tr><td class="w">関数</td>
+  <td>まとまった処理に名前を付けたもの。「消費税を出す」など</td></tr>
+<tr><td class="w">引数<br><span class="sub">ひきすう</span></td>
+  <td>関数に渡す値。「消費税を出す」なら<b>金額と税率</b></td></tr>
+<tr><td class="w">戻り値</td>
+  <td>関数が返す結果</td></tr>
+<tr><td class="w">非同期<br><span class="sub">ひどうき</span></td>
+  <td><b>待たずに先へ進む</b>こと。時間のかかる処理でも画面が固まらない</td></tr>
+<tr><td class="w"><code>await</code><br><span class="sub">アウェイト</span></td>
+  <td><b>「ここは待つ」</b>という指示。データベースへの問い合わせには必ず付ける</td></tr>
+<tr><td class="w">例外<br><span class="sub">れいがい</span></td>
+  <td>処理を中断して「これはできません」と知らせる仕組み。
+      <b>戻り値で失敗を返すより、書き忘れが起きにくい</b></td></tr>
+<tr><td class="w">ミドルウェア</td>
+  <td>受け口の<b>手前に置く関所</b>。ログインの確認など。
+      通れば次へ、通らなければそこで終わり</td></tr>
+</table>
+
+<h3>16-4. 道具の名前</h3>
+
+<table class="dict">
+<tr><td class="w">Node.js<br><span class="sub">ノードジェイエス</span></td>
+  <td><b>JavaScript をサーバーで動かすための土台。</b>
+      本来ブラウザの中でしか動かない言語を、外でも動かせるようにしたもの</td></tr>
+<tr><td class="w">npm<br><span class="sub">エヌピーエム</span></td>
+  <td>Node.js 用の<b>部品置き場</b>。「この部品をください」と指定すると取ってきてくれる</td></tr>
+<tr><td class="w">Express<br><span class="sub">エクスプレス</span></td>
+  <td>受け口を作るための部品。「この住所に来たらこの処理」を並べて書ける</td></tr>
+<tr><td class="w">React<br><span class="sub">リアクト</span></td>
+  <td><b>画面を作るための仕組み。</b>
+      「こういう状態ならこう見える」と書くと、状態が変わったときに自動で描き直す</td></tr>
+<tr><td class="w">Vite<br><span class="sub">ヴィート</span></td>
+  <td>画面のファイルを<b>ブラウザが読める形にまとめる</b>道具</td></tr>
+<tr><td class="w">JSX<br><span class="sub">ジェイエスエックス</span></td>
+  <td>JavaScript の中に<b>画面の形を直接書ける</b>書き方。
+      <code>&lt;DataGrid rows={data} /&gt;</code> のような行がそれ</td></tr>
+</table>
+
+<h3>16-5. このシステム特有の言葉</h3>
+
+<table class="dict">
+<tr><td class="w">機能キー</td>
+  <td>メニューに出る単位に付けた名前。<code>expense.list</code>（経費申請一覧）など。
+      <b>57 個あります</b></td></tr>
+<tr><td class="w">業態</td>
+  <td>工事・製造・物販。<b>会社ごとにメニューを出し分ける</b>ために使う</td></tr>
+<tr><td class="w">統制データベース</td>
+  <td>グループ会社の一覧を持つ、<b>会社をまたぐ器</b></td></tr>
+<tr><td class="w">承認ルート</td>
+  <td>申請が通る順路。<b>金額と部門で決まる</b>。
+      プログラムではなくマスタの行として持つ</td></tr>
+<tr><td class="w">証憑<br><span class="sub">しょうひょう</span></td>
+  <td>領収書・請求書などの添付ファイル</td></tr>
+<tr><td class="w">全銀<br><span class="sub">ぜんぎん</span></td>
+  <td>銀行へ渡す振込データの形式。<b>1 行 120 バイト固定</b>で、1 桁ずれると受け付けられない</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s17">17. ファイル全一覧</h2>
+
+<p>
+Web 版の <b>204 ファイル・70,274 行</b>すべてです。
+「役割」は、各ファイルの先頭に書いてあるコメントから取っています。
+</p>
+
+<h3>17-1. 規模</h3>
+
+<table>
+<tr><th style="width:280px">区分</th><th class="num" style="width:130px">ファイル</th>
+  <th class="num" style="width:130px">行数</th><th>この本での説明</th></tr>
+<tr><td>server/src 直下（起動・設定）</td><td class="num">3</td><td class="num">602</td>
+  <td><a href="#s8">工程 3</a></td></tr>
+<tr><td>server/src/db（データベース）</td><td class="num">4</td><td class="num">640</td>
+  <td><a href="#s7">工程 2</a></td></tr>
+<tr><td>server/src/lib（共通の道具）</td><td class="num">13</td><td class="num">3,858</td>
+  <td><a href="#s8">工程 3</a> ・ <a href="#s10">工程 5</a></td></tr>
+<tr><td>server/src/services（業務のルール）</td><td class="num">58</td><td class="num">29,550</td>
+  <td><a href="#s11">工程 6</a></td></tr>
+<tr><td>server/src/routes（受け口）</td><td class="num">23</td><td class="num">4,879</td>
+  <td><a href="#s12">工程 7</a></td></tr>
+<tr><td>web/src（画面の土台）</td><td class="num">10</td><td class="num">1,064</td>
+  <td><a href="#s9">工程 4</a></td></tr>
+<tr><td>web/src/components（共通部品）</td><td class="num">14</td><td class="num">2,785</td>
+  <td><a href="#s9">工程 4</a></td></tr>
+<tr><td>web/src/views（画面）</td><td class="num">66</td><td class="num">23,843</td>
+  <td><a href="#s12">工程 7</a></td></tr>
+<tr><td>tests（テスト）</td><td class="num">13</td><td class="num">3,053</td>
+  <td><a href="#s13">工程 8</a></td></tr>
+<tr><td><b>合計</b></td><td class="num"><b>204</b></td><td class="num"><b>70,274</b></td><td></td></tr>
+</table>
+
+<h3>17-2. メニューと画面の対応（65 機能）</h3>
+
+<p>
+<b>この表が索引です。</b>「あの画面はどのファイルか」を引くときに使ってください。
+</p>
+
+<table class="files">
+<tr><th style="width:150px">メニューのキー</th><th style="width:180px">メニュー名</th><th style="width:200px">画面のファイル</th><th style="width:150px">画面の住所</th><th>そこでできること</th></tr>
+<tr class="grp"><td colspan="5">ホーム</td></tr>
+<tr><td><code>dashboard</code></td><td>ダッシュボード</td><td><code>DashboardView.jsx</code></td><td><span class="sub">/dashboard</span></td><td>承認待ち・申請状況の集約表示</td></tr>
+<tr><td><code>board</code></td><td>掲示板</td><td><code>BoardView.jsx</code></td><td><span class="sub">/board</span></td><td>全社・部門・ロール別のお知らせ</td></tr>
+<tr class="grp"><td colspan="5">経費精算</td></tr>
+<tr><td><code>expense.list</code></td><td>経費申請一覧</td><td><code>ExpenseListView.jsx</code></td><td><span class="sub">/expense</span></td><td>自分および部門の経費申請の確認・編集</td></tr>
+<tr><td><code>expense.new</code></td><td>経費の新規申請</td><td><code>ExpenseEditView.jsx</code></td><td><span class="sub">/expense/new</span></td><td>経費申請の新規作成</td></tr>
+<tr class="grp"><td colspan="5">申請</td></tr>
+<tr><td><code>general.list</code></td><td>申請一覧 (稟議など)</td><td><code>GeneralListView.jsx</code></td><td><span class="sub">/general</span></td><td>稟議・購買・休暇などの汎用申請の一覧</td></tr>
+<tr><td><code>general.new</code></td><td>新規申請 (稟議など)</td><td><code>GeneralEditView.jsx</code></td><td><span class="sub">/general/new</span></td><td>汎用申請の新規作成</td></tr>
+<tr><td><code>task</code></td><td>作業依頼</td><td><code>TaskView.jsx</code></td><td><span class="sub">/task</span></td><td>作業の依頼・担当割当・進捗管理</td></tr>
+<tr class="grp"><td colspan="5">承認</td></tr>
+<tr><td><code>approval</code></td><td>承認待ち</td><td><code>ApprovalView.jsx</code></td><td><span class="sub">/approval</span></td><td>自分が承認すべき申請の一覧</td></tr>
+<tr class="grp"><td colspan="5">購買</td></tr>
+<tr><td><code>proc.quotation</code></td><td>見積管理</td><td><code>QuotationView.jsx</code></td><td><span class="sub">/procurement/quotation</span></td><td>申請に紐づく相見積の登録・比較・採用</td></tr>
+<tr><td><code>proc.order</code></td><td>発注管理</td><td><code>PurchaseOrderView.jsx</code></td><td><span class="sub">/procurement/order</span></td><td>発注の作成・確定・検収 (検収で費用計上)</td></tr>
+<tr><td><code>proc.edi</code></td><td>EDI連携</td><td><code>EdiView.jsx</code></td><td><span class="sub">/procurement/edi</span></td><td>ファイル連携の設定・スケジュール実行・実行ログ</td></tr>
+<tr class="grp"><td colspan="5">販売</td></tr>
+<tr><td><code>sales.product</code></td><td>商品マスタ <span class="tag">RETAIL</span></td><td><code>ProductView.jsx</code></td><td><span class="sub">/sales/product</span></td><td>商品・仕入先 (複数)・セット品/加工品の構成の登録</td></tr>
+<tr><td><code>sales.quotation</code></td><td>販売見積 <span class="tag">RETAIL</span></td><td><code>SalesQuotationView.jsx</code></td><td><span class="sub">/sales/quotation</span></td><td>得意先向け見積の作成と粗利の確認・発注/請求への展開</td></tr>
+<tr><td><code>ar.invoice</code></td><td>請求業務</td><td><code>InvoiceView.jsx</code></td><td><span class="sub">/sales/invoice</span></td><td>請求書の作成・発行 (発行で売上と売掛金を計上)</td></tr>
+<tr><td><code>ar.receipt</code></td><td>入金業務</td><td><code>ReceiptView.jsx</code></td><td><span class="sub">/sales/receipt</span></td><td>入金の登録と売掛金の消込</td></tr>
+<tr><td><code>ar.ebimport</code></td><td>EB 入金取込</td><td><code>EbImportView.jsx</code></td><td><span class="sub">/sales/eb</span></td><td>銀行の入出金明細を取り込み、振込依頼人名から取引先を突き止めて入金にする</td></tr>
+<tr><td><code>ar.ebformat</code></td><td>EB データ形式設定</td><td><code>EbFormatView.jsx</code></td><td><span class="sub">/sales/eb/format</span></td><td>銀行ごとのファイルの並び (固定長の位置・CSV の列) を決める</td></tr>
+<tr><td><code>sales.profit</code></td><td>粗利管理 <span class="tag">RETAIL</span></td><td><code>SalesProfitView.jsx</code></td><td><span class="sub">/sales/profit</span></td><td>販売見積の予定粗利と、請求・発注からの実績粗利の対比</td></tr>
+<tr class="grp"><td colspan="5">会計</td></tr>
+<tr><td><code>acc.journalize</code></td><td>経費の仕訳起票</td><td><code>JournalizeView.jsx</code></td><td><span class="sub">/accounting/journalize</span></td><td>承認済み経費からの仕訳作成</td></tr>
+<tr><td><code>acc.voucher</code></td><td>振替伝票入力</td><td><code>VoucherView.jsx</code></td><td><span class="sub">/accounting/voucher</span></td><td>紙の振替伝票と同じ形式での複合仕訳入力</td></tr>
+<tr><td><code>acc.journal</code></td><td>仕訳一覧・入力</td><td><code>JournalView.jsx</code></td><td><span class="sub">/accounting/journal</span></td><td>仕訳の検索・修正・転記・取消</td></tr>
+<tr><td><code>acc.payable</code></td><td>債務・支払管理</td><td><code>PayableView.jsx</code></td><td><span class="sub">/accounting/payable</span></td><td>未払金の管理と支払データ作成</td></tr>
+<tr><td><code>fin.note</code></td><td>手形・債権管理</td><td><code>NoteView.jsx</code></td><td><span class="sub">/finance/note</span></td><td>手形・でんさい・ファクタリングの登録と、裏書・割引・決済</td></tr>
+<tr><td><code>fin.duesched</code></td><td>期日管理・資金繰り</td><td><code>DueScheduleView.jsx</code></td><td><span class="sub">/finance/due</span></td><td>入金と支払の期日を並べ、月別・週別の出入りと残高を見る</td></tr>
+<tr class="grp"><td colspan="5">帳票</td></tr>
+<tr><td><code>rep.trial</code></td><td>合計残高試算表</td><td><code>TrialBalanceView.jsx</code></td><td><span class="sub">/report/trial</span></td><td>期首・借方・貸方・期末を科目ごとに。金額から明細へ降りられる</td></tr>
+<tr><td><code>rep.ledger</code></td><td>総勘定元帳</td><td><code>LedgerView.jsx</code></td><td><span class="sub">/report/ledger</span></td><td>科目ごとの明細と残高の推移。仕訳へ飛べる</td></tr>
+<tr><td><code>rep.statement</code></td><td>損益計算書・貸借対照表</td><td><code>StatementView.jsx</code></td><td><span class="sub">/report/statement</span></td><td>貸借対照表・損益計算書。区分ごとに小計を出す</td></tr>
+<tr><td><code>rep.expense</code></td><td>経費集計</td><td><code>ExpenseReportView.jsx</code></td><td><span class="sub">/report/expense</span></td><td>費目別・部門別の経費集計</td></tr>
+<tr><td><code>rep.detail</code></td><td>明細検索</td><td><code>DetailSearchView.jsx</code></td><td><span class="sub">/report/detail</span></td><td>7 種類の伝票明細を条件指定で横断検索</td></tr>
+<tr class="grp"><td colspan="5">決算</td></tr>
+<tr><td><code>closing</code></td><td>月次締め・決算</td><td><code>ClosingView.jsx</code></td><td><span class="sub">/closing</span></td><td>月次締め・決算確定・期首残高</td></tr>
+<tr><td><code>tax.return</code></td><td>税務申告</td><td><code>TaxReturnView.jsx</code></td><td><span class="sub">/tax</span></td><td>消費税額試算表・消費税申告書・法人税申告書</td></tr>
+<tr class="grp"><td colspan="5">工事</td></tr>
+<tr><td><code>const.project</code></td><td>工事マスタ <span class="tag">CONSTRUCTION</span></td><td><code>ProjectView.jsx</code></td><td><span class="sub">/construction/project</span></td><td>工事の登録・実行予算・JV・完成工事振替</td></tr>
+<tr><td><code>const.labor</code></td><td>工数入力 <span class="tag">CONSTRUCTION</span></td><td><code>ProjectLaborView.jsx</code></td><td><span class="sub">/construction/labor</span></td><td>工事ごとの作業時間の登録と労務費の振替</td></tr>
+<tr><td><code>const.progress</code></td><td>出来高査定 <span class="tag">CONSTRUCTION</span></td><td><code>ProjectProgressView.jsx</code></td><td><span class="sub">/construction/progress</span></td><td>月次の出来高査定と工事進行基準の収益計上</td></tr>
+<tr><td><code>const.cost</code></td><td>工事原価管理 <span class="tag">CONSTRUCTION</span></td><td><code>ProjectCostView.jsx</code></td><td><span class="sub">/construction/cost</span></td><td>予算と実績の対比・配賦の実行</td></tr>
+<tr><td><code>const.estimate</code></td><td>積算 <span class="tag">CONSTRUCTION</span></td><td><code>EstimateView.jsx</code></td><td><span class="sub">/construction/estimate</span></td><td>内訳書の作成・複合単価の展開・見積/実行予算への連携</td></tr>
+<tr><td><code>const.keishin</code></td><td>経営事項審査 <span class="tag">CONSTRUCTION</span></td><td><code>KeishinView.jsx</code></td><td><span class="sub">/construction/keishin</span></td><td>完成工事高の集計・技術職員名簿・評点の試算と帳票出力</td></tr>
+<tr><td><code>const.acceptance</code></td><td>発注書・請書</td><td><code>AcceptanceView.jsx</code></td><td><span class="sub">/construction/acceptance</span></td><td>発注書の発行と、注文請書の受領管理・督促</td></tr>
+<tr class="grp"><td colspan="5">製造</td></tr>
+<tr><td><code>mfg.lot</code></td><td>製造ロット <span class="tag">MANUFACTURING</span></td><td><code>LotView.jsx</code></td><td><span class="sub">/manufacturing/lot</span></td><td>ロットの発行・工程の進行・完成入庫</td></tr>
+<tr><td><code>mfg.inventory</code></td><td>在庫管理 <span class="tag">MANUFACTURING</span></td><td><code>InventoryView.jsx</code></td><td><span class="sub">/manufacturing/inventory</span></td><td>材料・仕掛品・半製品・製品の在庫と入出庫</td></tr>
+<tr><td><code>mfg.process</code></td><td>工程マスタ <span class="tag">MANUFACTURING</span></td><td><code>ProcessView.jsx</code></td><td><span class="sub">/manufacturing/process</span></td><td>工程と賃率・製品ごとの標準工順</td></tr>
+<tr><td><code>mfg.plan</code></td><td>生産計画 <span class="tag">MANUFACTURING</span></td><td><code>ProductionPlanView.jsx</code></td><td><span class="sub">/manufacturing/plan</span></td><td>基準生産計画の作成と製造指示への展開</td></tr>
+<tr><td><code>mfg.mrp</code></td><td>所要量計算 <span class="tag">MANUFACTURING</span></td><td><code>MrpView.jsx</code></td><td><span class="sub">/manufacturing/mrp</span></td><td>部品展開・在庫引当・製造/購買/外注の手配</td></tr>
+<tr><td><code>mfg.load</code></td><td>設備負荷 <span class="tag">MANUFACTURING</span></td><td><code>WorkcenterLoadView.jsx</code></td><td><span class="sub">/manufacturing/load</span></td><td>作業区ごとの能力と負荷の山積み</td></tr>
+<tr><td><code>mfg.subcontract</code></td><td>外注加工 <span class="tag">MANUFACTURING</span></td><td><code>SubcontractView.jsx</code></td><td><span class="sub">/manufacturing/subcontract</span></td><td>委託先への加工依頼・材料の支給 (有償/無償)・受入</td></tr>
+<tr class="grp"><td colspan="5">人事</td></tr>
+<tr><td><code>hr.employee</code></td><td>社員マスタ</td><td><code>EmployeeView.jsx</code></td><td><span class="sub">/hr/employee</span></td><td>社員の個人情報・所属・給与情報の登録と人事異動の履歴</td></tr>
+<tr><td><code>hr.payroll</code></td><td>給与計算</td><td><code>PayrollView.jsx</code></td><td><span class="sub">/hr/payroll</span></td><td>月次の給与計算・給与明細・給与仕訳の作成</td></tr>
+<tr><td><code>hr.withholding</code></td><td>源泉徴収票</td><td><code>WithholdingView.jsx</code></td><td><span class="sub">/hr/withholding</span></td><td>年間の給与を集計した源泉徴収票の作成</td></tr>
+<tr><td><code>hr.assignment</code></td><td>人員手配</td><td><code>AssignmentView.jsx</code></td><td><span class="sub">/hr/assignment</span></td><td>工事・製造ロットへの人員の割当と重複の確認</td></tr>
+<tr class="grp"><td colspan="5">BI</td></tr>
+<tr><td><code>bi.budget</code></td><td>予算入力</td><td><code>BudgetView.jsx</code></td><td><span class="sub">/bi/budget</span></td><td>年度・部門ごとの予算を勘定科目 × 月で入力する</td></tr>
+<tr><td><code>bi.variance</code></td><td>予実対比</td><td><code>VarianceView.jsx</code></td><td><span class="sub">/bi/variance</span></td><td>予算と実績の差異を部門別・科目別・月別に見る</td></tr>
+<tr><td><code>bi.management</code></td><td>管理会計</td><td><code>ManagementView.jsx</code></td><td><span class="sub">/bi/management</span></td><td>限界利益・貢献利益・損益分岐点と部門別の採算</td></tr>
+<tr><td><code>bi.dashboard</code></td><td>経営ダッシュボード</td><td><code>BiDashboardView.jsx</code></td><td><span class="sub">/bi/dashboard</span></td><td>売上・利益・予実・部門別採算をグラフで見る</td></tr>
+<tr><td><code>bi.export</code></td><td>分析用データのコピー</td><td><code>BiExportView.jsx</code></td><td><span class="sub">/bi/export</span></td><td>別インスタンスへのデータコピーと実行履歴</td></tr>
+<tr class="grp"><td colspan="5">管理</td></tr>
+<tr><td><code>master</code></td><td>マスタ保守</td><td><code>MasterView.jsx</code></td><td><span class="sub">/system/master</span></td><td>利用者・部門・勘定科目などの保守</td></tr>
+<tr><td><code>audit</code></td><td>監査ログ</td><td><code>AuditView.jsx</code></td><td><span class="sub">/system/audit</span></td><td>操作履歴の検索</td></tr>
+<tr class="grp"><td colspan="5">グループ</td></tr>
+<tr><td><code>group.company</code></td><td>グループ会社</td><td><code>GroupCompanyView.jsx</code></td><td><span class="sub">/group/company</span></td><td>グループ会社の登録と、会社ごとのデータベースの状態</td></tr>
+<tr><td><code>consol.package</code></td><td>連結パッケージ</td><td><code>ConsolidationView.jsx</code></td><td><span class="sub">/group/consolidation</span></td><td>連結決算の作成・各社残高の取込・消去仕訳</td></tr>
+<tr><td><code>consol.worksheet</code></td><td>連結精算表</td><td><code>ConsolWorksheetView.jsx</code></td><td><span class="sub">/group/worksheet</span></td><td>個別合算 → 消去 → 連結 の精算表と連結 BS/PL</td></tr>
+<tr><td><code>consol.bi</code></td><td>統合BI</td><td><code>GroupBiView.jsx</code></td><td><span class="sub">/group/bi</span></td><td>グループ全社の売上・利益・予実をまとめて見る</td></tr>
+<tr><td><code>consol.tax</code></td><td>連結税務</td><td><code>GroupTaxView.jsx</code></td><td><span class="sub">/group/tax</span></td><td>グループ通算を前提とした所得と欠損金の通算試算</td></tr>
+<tr class="grp"><td colspan="5">システム</td></tr>
+<tr><td><code>cluster.monitor</code></td><td>分散処理モニタ</td><td><code>ClusterMonitorView.jsx</code></td><td><span class="sub">/system/cluster</span></td><td>重い集計をシャードに分けて複数ノードで実行する</td></tr>
+<tr><td><code>sys.dbload</code></td><td>テーブル負荷状況</td><td><code>DbLoadView.jsx</code></td><td><span class="sub">/system/db-load</span></td><td>どの機能がどれだけデータを持ち、どれだけ読み書きされているかを機能名で見る</td></tr>
+<tr><td><code>sys.dbusage</code></td><td>データベース使用状況</td><td><code>DbUsageView.jsx</code></td><td><span class="sub">/system/db-usage</span></td><td>使用状況を記録して残し、いつからどれだけ増えたかを見る</td></tr>
+</table>
+
+<h3>17-3. さらに詳しく知りたいとき</h3>
+
+<table>
+<tr><th style="width:290px">文書</th><th>内容</th></tr>
+<tr><td><code>docs/設計書.html</code></td>
+  <td>全 33 章。<b>何をどう作ってあるか</b>の正式な記録</td></tr>
+<tr><td><code>docs/構築手順書.html</code></td>
+  <td>全 10 章。<b>別の PC に入れる手順</b>と留意事項</td></tr>
+<tr><td><code>docs/ソースコード解説書.html</code></td>
+  <td>全 17 章。<b>Windows アプリ版と並べて</b>、両方のソースを全量解説。
+      この本より<b>専門的</b>です</td></tr>
+<tr><td><code>README.md</code></td>
+  <td>手を動かすときの最短手順</td></tr>
+</table>
+
+<footer>
+ブラウザ版のつくり方 — 同じシステムを作るなら、どういう順で何を書くか ／
+Node.js + React + SQL Server ／ 177 ファイル 60,318 行 ／ 2026年9月<br>
+本文中のコードは実際のソースからの抜粋です。省略した箇所は … で示しています。
+</footer>
+
+</main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ワークフロー型基幹システム (ブラウザ版) 構築手順書</title>
+<style>
+:root{
+  --primary:#174e80; --primary-dark:#0f375c; --primary-light:#e8f0f8;
+  --accent:#008272; --danger:#b22828; --warning:#b87600;
+  --border:#d6dbe2; --text:#20262e; --sub:#68707a; --surface:#f8f9fb;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:"Yu Gothic UI","Yu Gothic","Hiragino Sans","Noto Sans JP",sans-serif;
+  color:var(--text); background:#fff; line-height:1.8; font-size:15px;
+}
+#layout{display:flex; align-items:flex-start}
+nav{
+  position:sticky; top:0; width:270px; flex:0 0 270px; height:100vh; overflow-y:auto;
+  background:var(--surface); border-right:1px solid var(--border); padding:24px 0;
+}
+nav h2{font-size:13px; color:var(--sub); margin:0 0 12px 20px; letter-spacing:.08em}
+nav a{
+  display:block; padding:7px 20px; color:var(--text); text-decoration:none; font-size:13.5px;
+  border-left:3px solid transparent;
+}
+nav a:hover{background:var(--primary-light); border-left-color:var(--primary); color:var(--primary-dark)}
+main{flex:1; min-width:0; padding:36px 48px 96px; max-width:1080px}
+header.doc{border-bottom:3px solid var(--primary); padding-bottom:18px; margin-bottom:32px}
+header.doc h1{margin:0 0 6px; font-size:27px; color:var(--primary-dark); letter-spacing:.02em}
+header.doc .meta{color:var(--sub); font-size:13px}
+h2{
+  font-size:20px; color:var(--primary-dark); margin:48px 0 14px; padding:8px 0 8px 14px;
+  border-left:5px solid var(--primary); background:linear-gradient(90deg,var(--primary-light),transparent);
+}
+h3{font-size:16px; color:var(--primary); margin:28px 0 10px; padding-bottom:4px; border-bottom:1px solid var(--border)}
+h4{font-size:14.5px; margin:20px 0 6px; color:var(--text)}
+p{margin:10px 0}
+table{border-collapse:collapse; width:100%; margin:14px 0; font-size:13.5px}
+th,td{border:1px solid var(--border); padding:7px 10px; text-align:left; vertical-align:top}
+th{background:var(--primary-light); color:var(--primary-dark); font-weight:600; white-space:nowrap}
+td.num,th.num{text-align:right; font-family:Consolas,monospace}
+code{background:#f2f4f7; padding:2px 5px; border-radius:3px; font-family:Consolas,"MS Gothic",monospace; font-size:.92em}
+pre{
+  background:#1e2b38; color:#e6edf3; padding:14px 18px; border-radius:5px; overflow-x:auto;
+  font-family:Consolas,"MS Gothic",monospace; font-size:12.5px; line-height:1.65;
+}
+pre .c{color:#8aa2b8}
+.note,.warn,.ok{
+  border-left:4px solid var(--primary); background:var(--primary-light);
+  padding:12px 16px; margin:14px 0; border-radius:0 4px 4px 0; font-size:14px;
+}
+.warn{border-left-color:var(--warning); background:#fdf4e3}
+.ok{border-left-color:var(--accent); background:#e6f5f2}
+.note b,.warn b,.ok b{display:block; margin-bottom:4px}
+.flow{display:flex; flex-wrap:wrap; align-items:stretch; gap:0; margin:18px 0}
+.flow .step{
+  background:#fff; border:1px solid var(--border); border-top:3px solid var(--primary);
+  padding:10px 14px; min-width:132px; font-size:13px; border-radius:3px;
+}
+.flow .step b{display:block; color:var(--primary-dark); font-size:13.5px}
+.flow .step span{color:var(--sub); font-size:12px}
+.flow .arrow{display:flex; align-items:center; color:var(--primary); padding:0 8px; font-size:18px}
+.arch{display:grid; gap:10px; margin:18px 0}
+.arch .layer{border:1px solid var(--border); border-radius:4px; padding:12px 16px; background:#fff}
+.arch .layer h4{margin:0 0 6px; color:var(--primary-dark)}
+.arch .layer.ui{border-top:3px solid var(--primary)}
+.arch .layer.svc{border-top:3px solid var(--accent)}
+.arch .layer.data{border-top:3px solid var(--warning)}
+.arch .layer.db{border-top:3px solid var(--sub); background:var(--surface)}
+.arch .items{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+.arch .items span{background:var(--surface); border:1px solid var(--border); border-radius:3px; padding:3px 9px; font-size:12.5px}
+.journal{width:auto; min-width:560px}
+.journal th{text-align:center}
+.journal td.dr{background:#fbfcfd}
+.journal td.cr{background:#fdfcfb}
+.badge{display:inline-block; padding:1px 8px; border-radius:10px; font-size:11.5px; border:1px solid}
+.badge.a{color:var(--accent); border-color:var(--accent); background:#e6f5f2}
+.badge.b{color:var(--primary); border-color:var(--primary); background:var(--primary-light)}
+.badge.c{color:var(--warning); border-color:var(--warning); background:#fdf4e3}
+.badge.d{color:var(--danger); border-color:var(--danger); background:#fdecec}
+ul,ol{margin:8px 0; padding-left:24px}
+li{margin:3px 0}
+footer{margin-top:64px; padding-top:18px; border-top:1px solid var(--border); color:var(--sub); font-size:12.5px}
+@media (max-width:900px){
+  #layout{display:block}
+  nav{position:static; width:auto; height:auto; border-right:none; border-bottom:1px solid var(--border)}
+  main{padding:24px}
+}
+@media print{
+  @page{size:A4; margin:14mm 12mm}
+  body{font-size:10.5pt; line-height:1.6}
+  #layout{display:block}
+  nav{display:none}
+  main{max-width:none; padding:0}
+  h2{page-break-after:avoid; break-after:avoid}
+  h3,h4{page-break-after:avoid; break-after:avoid}
+  table,pre,.note,.warn,.ok,.flow,.arch{page-break-inside:avoid; break-inside:avoid}
+  tr{page-break-inside:avoid; break-inside:avoid}
+  pre{background:#f2f4f7; color:#1e2b38; border:1px solid var(--border); font-size:8.5pt}
+  pre .c{color:#5a6b7c}
+  a{color:inherit; text-decoration:none}
+}
+</style>
+</head>
+<body>
+<div id="layout">
+<nav>
+  <h2>目次</h2>
+  <a href="#s1">1. この手順書について</a>
+  <a href="#s2">2. 動作環境</a>
+  <a href="#s3">3. 事前準備</a>
+  <a href="#s4">4. 構築</a>
+  <a href="#s5">5. 構築後の確認</a>
+  <a href="#s6">6. 任意の設定</a>
+  <a href="#s7">7. 入れ替え (更新)</a>
+  <a href="#s8">8. アンインストール</a>
+  <a href="#s9">9. うまくいかないとき</a>
+  <a href="#s10">10. 構築上の留意事項</a>
+</nav>
+
+<main>
+<header class="doc">
+  <h1>ワークフロー型基幹システム (ブラウザ版)<br>構築手順書</h1>
+  <div class="meta">
+    別環境への導入手順 ／ Node.js + React + SQL Server ／ 2026年9月
+  </div>
+</header>
+
+<!-- ============================================================ -->
+<h2 id="s1">1. この手順書について</h2>
+
+<p>
+このシステムを<b>別の PC・別のサーバーに新しく構築する</b>ための手順書です。
+OS の要件、ミドルウェアの事前導入、構築、確認、運用開始までを順に書いています。
+</p>
+<p>
+構築上の留意事項は、途中に散らさず<b><a href="#s10">巻末 (10 章)</a>にすべてまとめて</b>います。
+先に目を通しておくと、判断に迷う箇所が減ります。
+</p>
+
+<div class="note"><b>C# (WinForms) 版をお使いの場合</b>
+ブラウザ版は<b>同じデータベースを読み書きします</b>。すでに C# 版が動いている PC に入れる場合、
+データベースを作り直す必要はありません。3 章を飛ばして 4 章から始められます。
+</div>
+
+<h3>1-1. 構築の全体像</h3>
+
+<div class="flow">
+  <div class="step"><b>①確認</b><span>precheck.cmd</span></div><div class="arrow">▶</div>
+  <div class="step"><b>②ミドルウェア</b><span>Node.js / ODBC</span></div><div class="arrow">▶</div>
+  <div class="step"><b>③SQL Server</b><span>無ければ入れる</span></div><div class="arrow">▶</div>
+  <div class="step"><b>④構築</b><span>install.cmd</span></div><div class="arrow">▶</div>
+  <div class="step"><b>⑤確認</b><span>ログインまで</span></div><div class="arrow">▶</div>
+  <div class="step"><b>⑥任意の設定</b><span>Entra ID など</span></div>
+</div>
+
+<p>
+③までが済んでいる環境なら、④だけで終わります。所要時間の目安は次のとおりです。
+</p>
+
+<table>
+<tr><th style="width:230px">工程</th><th style="width:130px">目安</th><th>備考</th></tr>
+<tr><td>① 前提の確認</td><td>1 分</td><td>何も変更しない</td></tr>
+<tr><td>② ミドルウェアの導入</td><td>5 〜 10 分</td><td>Node.js と ODBC ドライバー。導入済みなら不要</td></tr>
+<tr><td>③ SQL Server の導入</td><td>15 〜 30 分</td><td>約 280 MB の取得を含む。既にあれば不要</td></tr>
+<tr><td>④ 構築 (install.cmd)</td><td>3 〜 5 分</td><td>部品の取得と画面の組み立てを含む</td></tr>
+<tr><td>⑤ 確認</td><td>5 分</td><td>ログインとメニューの表示</td></tr>
+</table>
+
+<h3>1-2. 配布物</h3>
+
+<p>
+配布は ZIP 1 つです。展開したフォルダの中身は次のとおりです。
+</p>
+
+<pre>
+workflow-kikan-web/
+├── <b>install.cmd</b>              構築する (管理者権限は不要)
+├── <b>start.cmd</b>                その場で動かす (入れずに試すとき)
+├── <b>uninstall.cmd</b>            消す (導入先に作られる)
+├── installer/
+│   ├── <b>precheck.cmd</b>         前提の確認だけを行う (何も変えない)
+│   ├── <b>install-prereq.cmd</b>   Node.js と ODBC ドライバーを入れる (管理者)
+│   ├── install.ps1 / uninstall.ps1 / precheck.ps1 / install-prereq.ps1
+├── db/
+│   ├── <b>install-sqlexpress.cmd</b>  SQL Server 2022 Express を入れる (管理者)
+│   └── 00_control.sql 〜 09_dbstat_schema.sql    データベース定義 (C# 版と共通・10 本)
+├── docs/
+│   ├── 設計書.html                中身の説明 (全 41 章)
+│   ├── 機能仕様説明書.pptx         全 65 機能の画面と仕様 (87 スライド)
+│   └── <b>構築手順書.html</b>        この文書
+├── server/                     Node.js のサーバー
+├── web/                        React の画面
+├── tests/                      テスト (node --test)
+└── README.md
+</pre>
+
+<div class="warn"><b>node_modules は入っていません</b>
+部品 (npm の依存) は構築時に取得します。<code>express</code> ・ <code>cookie-parser</code> ・
+<code>odbc</code> の 3 つだけで、合計 11 MB ほどです。
+インターネットに出られない環境での持ち込み方は
+<a href="#s10">10-5</a> に書いています。
+</div>
+
+<h3>1-3. この手順書で構築される姿</h3>
+
+<table>
+<tr><th style="width:230px">項目</th><th>内容</th></tr>
+<tr><td>置き場所</td><td><code>%LOCALAPPDATA%\Programs\WorkflowKikanWeb</code><br>
+  (利用者ごと。<b>管理者権限は要りません</b>)</td></tr>
+<tr><td>起動</td><td>デスクトップとスタートメニューのショートカット、または <code>start.cmd</code></td></tr>
+<tr><td>画面</td><td><code>http://localhost:5180/</code></td></tr>
+<tr><td>データベース</td><td>統制 <code>ExpenseAccountingCtlDb</code> +
+  会社ごとに <code>ExpenseAccountingDb</code> / <code>_C002</code> / <code>_C003</code></td></tr>
+<tr><td>認証</td><td>利用者名とパスワード。設定すれば Entra ID でのサインインも (<a href="#s6">6-3</a>)</td></tr>
+<tr><td>通信</td><td>HTTP。社内ネットワークで使う前提 (<a href="#s6">6-7</a>)</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s2">2. 動作環境</h2>
+
+<h3>2-1. OS 要件</h3>
+
+<table>
+<tr><th style="width:230px">項目</th><th>内容</th></tr>
+<tr><td>対応 OS</td><td>Windows 10 バージョン 1809 (ビルド 17763) 以降<br>
+  Windows 11<br>
+  Windows Server 2019 / 2022 / 2025</td></tr>
+<tr><td>アーキテクチャ</td><td><b>64 ビットのみ</b>。32 ビット版では動きません</td></tr>
+<tr><td>確認した環境</td><td>Windows 11 Pro (ビルド 26300) / PowerShell 5.1</td></tr>
+<tr><td>文字コード</td><td>日本語環境 (Shift_JIS のファイル出力を行うため)</td></tr>
+</table>
+
+<div class="note"><b>なぜ 1809 以降か</b>
+ODBC Driver 18 for SQL Server が対応する下限に合わせています。
+Node.js 22 も同じ下限です。
+</div>
+
+<h3>2-2. ハードウェアとディスク</h3>
+
+<table>
+<tr><th style="width:230px">項目</th><th style="width:150px">最低</th><th>推奨</th></tr>
+<tr><td>CPU</td><td>2 コア</td><td>4 コア以上 (分散処理を使う場合)</td></tr>
+<tr><td>メモリ</td><td>4 GB</td><td>8 GB 以上 (SQL Server と同居する場合)</td></tr>
+<tr><td>ディスク</td><td>2 GB</td><td>10 GB 以上 (データベースの成長分を含む)</td></tr>
+</table>
+
+<p>内訳の目安です。</p>
+
+<table>
+<tr><th style="width:300px">何に使うか</th><th class="num" style="width:130px">大きさ</th></tr>
+<tr><td>アプリ本体 (server / web / db / docs)</td><td class="num">約 4 MB</td></tr>
+<tr><td>npm の部品 (node_modules)</td><td class="num">約 11 MB</td></tr>
+<tr><td>組み立て後の画面 (web/dist)</td><td class="num">約 2 MB</td></tr>
+<tr><td>SQL Server 2022 Express 本体</td><td class="num">約 1.5 GB</td></tr>
+<tr><td>データベース 4 つ (初期状態)</td><td class="num">約 300 MB</td></tr>
+</table>
+
+<h3>2-3. ミドルウェア</h3>
+
+<table>
+<tr><th style="width:210px">ミドルウェア</th><th style="width:150px">必要な版</th><th>役割</th></tr>
+<tr><td><b>Node.js</b></td><td>22 以上<br>(確認は 24.18.0)</td>
+  <td>サーバーを動かす。npm も一緒に入る</td></tr>
+<tr><td><b>ODBC Driver for SQL Server</b></td><td>18 (17 でも可)</td>
+  <td>SQL Server への接続。<b>これが無いと動きません</b></td></tr>
+<tr><td><b>SQL Server</b></td><td>2019 以降<br>Express で可</td>
+  <td>データの置き場所。別の PC のものでも可</td></tr>
+<tr><td>ブラウザ</td><td>Chrome / Edge / Firefox の最新版</td>
+  <td>画面。Internet Explorer では動きません</td></tr>
+</table>
+
+<div class="ok"><b>要らないもの</b>
+IIS などの Web サーバー、.NET、Visual C++ 再頒布可能パッケージ、
+Docker、Python — いずれも不要です。サーバーは Node.js が自分で待ち受けます。
+</div>
+
+<h3>2-4. 必要な権限</h3>
+
+<table>
+<tr><th style="width:280px">作業</th><th style="width:130px">管理者権限</th><th>備考</th></tr>
+<tr><td>前提の確認 (precheck.cmd)</td><td>不要</td><td>何も変更しない</td></tr>
+<tr><td>ミドルウェアの導入 (install-prereq.cmd)</td><td><b>必要</b></td><td>Node.js と ODBC ドライバー</td></tr>
+<tr><td>SQL Server の導入 (install-sqlexpress.cmd)</td><td><b>必要</b></td><td></td></tr>
+<tr><td><b>アプリの構築 (install.cmd)</b></td><td><b>不要</b></td><td>利用者のフォルダに置くため</td></tr>
+<tr><td>データベースの作成</td><td>不要</td><td>SQL Server 側で <code>sysadmin</code> であること</td></tr>
+</table>
+
+<p>
+データベースの作成には、Windows 認証で <b><code>sysadmin</code> または <code>dbcreator</code></b> の
+権限が要ります。<code>install-sqlexpress.cmd</code> で入れた場合、実行した本人が自動的に
+<code>sysadmin</code> になります。
+</p>
+
+<h3>2-5. 通信</h3>
+
+<table>
+<tr><th style="width:230px">向き</th><th style="width:130px">ポート</th><th>用途</th></tr>
+<tr><td>ブラウザ → サーバー</td><td>TCP 5180</td><td>画面と API。<code>config.json</code> で変えられる</td></tr>
+<tr><td>サーバー → SQL Server</td><td>TCP 1433 または動的</td>
+  <td>名前付きインスタンスはポートが動的。<a href="#s10">10-1</a> を参照</td></tr>
+<tr><td>構築時のみ : → registry.npmjs.org</td><td>TCP 443</td><td>npm の部品の取得</td></tr>
+<tr><td>Entra ID を使う場合 : → login.microsoftonline.com</td><td>TCP 443</td>
+  <td>サインインと署名鍵の取得</td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s3">3. 事前準備</h2>
+
+<h3>3-1. まず確認する</h3>
+
+<p>
+ZIP を展開したフォルダで、次を実行します。<b>管理者権限は要りません。何も変更しません。</b>
+</p>
+
+<pre>
+installer\precheck.cmd
+</pre>
+
+<p>
+OS・Node.js・ODBC ドライバー・SQL Server・ポート・ディスクの空きを順に見て、
+最後に表でまとめます。
+</p>
+
+<pre>
+=====================================================
+ 確認結果
+=====================================================
+
+項目               確認結果                                         判定  対処
+OS                 Microsoft Windows 11 Pro / ビルド 26300          OK
+アーキテクチャ      64 ビット                                        OK
+PowerShell         5.1.26100.9444                                  OK
+ディスクの空き      C: 126.8 GB                                     OK
+Node.js            v24.18.0                                        OK
+npm                11.16.0                                         OK
+ODBC ドライバー     ODBC Driver 18 for SQL Server                   OK
+SQL Server サービス MSSQL$SQLEXPRESS                                OK
+データベース        接続でき、必要なものが揃っている                  OK
+ポート 5180        空き                                             OK
+npm への接続       つながる                                         OK
+
+このまま install.cmd を実行できます。
+</pre>
+
+<table>
+<tr><th style="width:120px">判定</th><th>意味</th></tr>
+<tr><td><b>OK</b></td><td>そのままで構わない</td></tr>
+<tr><td><b>NG</b></td><td>直さないと構築できない。「対処」の列に何をするかが出る</td></tr>
+<tr><td>情報</td><td>直さなくてもよいが、知っておくべきこと</td></tr>
+</table>
+
+<p>
+NG が 1 つも無ければ <a href="#s4">4 章</a>へ進みます。NG があれば 3-2 以降で解消します。
+</p>
+
+<h3>3-2. Node.js と ODBC ドライバーを入れる</h3>
+
+<div class="warn"><b>管理者として実行してください</b>
+<code>installer\install-prereq.cmd</code> を右クリック → <b>[管理者として実行]</b>。
+標準の利用者で実行すると、何もせずに終わります。
+</div>
+
+<pre>
+installer\install-prereq.cmd
+</pre>
+
+<p>
+次の順に、入っていないものだけを無人で入れます。
+</p>
+
+<table>
+<tr><th style="width:230px">対象</th><th>入れ方</th></tr>
+<tr><td><b>Node.js (LTS)</b></td><td>
+  winget があれば <code>winget install --id OpenJS.NodeJS.LTS</code>。<br>
+  無ければ
+  <a href="https://nodejs.org/dist/index.json" target="_blank" rel="noopener">配布元が示す LTS の版</a>
+  を読み、その MSI を取得して無人で入れる</td></tr>
+<tr><td><b>ODBC Driver 18</b></td><td>
+  <code>winget install --id Microsoft.msodbcsql.18</code>。<br>
+  winget が使えない場合は、使用許諾への同意が要るため<b>手での導入をお願いしています</b>
+  (配布ページの URL を表示します)</td></tr>
+</table>
+
+<div class="note"><b>終わったらコマンドプロンプトを開き直してください</b>
+Node.js は PATH を変えます。開いたままのウィンドウには反映されません。
+</div>
+
+<h4>手で入れる場合</h4>
+
+<table>
+<tr><th style="width:210px">対象</th><th>取得先</th></tr>
+<tr><td>Node.js</td><td>
+  <a href="https://nodejs.org/ja/download" target="_blank" rel="noopener">https://nodejs.org/ja/download</a>
+  → LTS の <b>Windows Installer (.msi) / x64</b></td></tr>
+<tr><td>ODBC Driver 18</td><td>
+  <a href="https://learn.microsoft.com/sql/connect/odbc/download-odbc-driver-for-sql-server" target="_blank" rel="noopener">Microsoft Learn の配布ページ</a>
+  → <b>x64</b> 版</td></tr>
+</table>
+
+<div class="warn"><b>ODBC ドライバーの言語に注意</b>
+配布ページで言語を選べます。<b>別の言語版が既に入っていると入りません</b>
+(「別の言語のバージョンが既にインストールされています」で止まります)。
+その場合は、先に入っている方をアンインストールしてください。
+</div>
+
+<h3>3-3. SQL Server を用意する</h3>
+
+<h4>(A) 新しく入れる — 同梱スクリプト</h4>
+
+<div class="warn"><b>管理者として実行してください</b>
+<code>db\install-sqlexpress.cmd</code> を右クリック → <b>[管理者として実行]</b>。
+</div>
+
+<p>
+SQL Server 2022 Express を無人で入れます。途中で入力を求められることはありません。
+</p>
+
+<table>
+<tr><th style="width:190px">段階</th><th>内容</th></tr>
+<tr><td>1/4 ブートストラッパー</td><td><code>SQL2022-SSEI-Expr.exe</code> の取得 (約 6 MB)</td></tr>
+<tr><td>2/4 メディア</td><td>約 280 MB。<b>ここが一番時間がかかります</b></td></tr>
+<tr><td>3/4 展開</td><td></td></tr>
+<tr><td>4/4 導入</td><td>数分</td></tr>
+</table>
+
+<p>入る構成です。</p>
+
+<table>
+<tr><th style="width:190px">項目</th><th>値</th></tr>
+<tr><td>インスタンス名</td><td><code>SQLEXPRESS</code> (接続先は <code>.\SQLEXPRESS</code>)</td></tr>
+<tr><td>機能</td><td>データベース エンジンのみ。<b>管理ツール (SSMS) は入りません</b></td></tr>
+<tr><td>サービス アカウント</td><td><code>NT AUTHORITY\NETWORK SERVICE</code> / 自動起動</td></tr>
+<tr><td>sysadmin</td><td><code>BUILTIN\Administrators</code> と実行した本人</td></tr>
+<tr><td>照合順序</td><td><b><code>Japanese_CI_AS</code></b></td></tr>
+<tr><td>プロトコル</td><td>TCP/IP 有効 / 名前付きパイプ有効 / SQL Server Browser 自動起動</td></tr>
+<tr><td>記録</td><td><code>db\_setup\install.log</code></td></tr>
+</table>
+
+<div class="note"><b>インターネットに出られない環境では</b>
+別の端末で <code>SQL2022-SSEI-Expr.exe</code> と展開用メディア (<code>SQLEXPR_x64_JPN.exe</code> など) を
+取得し、<code>db\_setup\</code> と <code>db\_setup\media\</code> に置いてから実行してください。
+既にあるファイルは取得を飛ばします。
+</div>
+
+<h4>(B) 既にある SQL Server を使う</h4>
+
+<p>
+このシステムはデータベースを<b>新しく作ります</b>。既存のデータベースに相乗りはしません。
+次の 3 点を満たしていれば、そのまま使えます。
+</p>
+
+<table>
+<tr><th style="width:190px">条件</th><th>確認のしかた</th></tr>
+<tr><td>2019 以降</td><td><code>SELECT @@VERSION;</code></td></tr>
+<tr><td>TCP/IP が有効</td><td>SQL Server 構成マネージャー → プロトコル → TCP/IP</td></tr>
+<tr><td>Windows 認証でつなげて、データベースを作れる</td>
+  <td>その利用者が <code>sysadmin</code> か <code>dbcreator</code></td></tr>
+</table>
+
+<p>
+照合順序が <code>Japanese_CI_AS</code> でない場合の扱いは <a href="#s10">10-2</a> に書いています。
+</p>
+
+<h4>(C) 別の PC の SQL Server を使う</h4>
+
+<p>
+<code>config.json</code> の <code>sqlServer</code> にその PC を書きます。
+先に <a href="#s10">10-1</a> をお読みください (名前付きインスタンスには注意点があります)。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="s4">4. 構築</h2>
+
+<h3>4-1. 実行する</h3>
+
+<pre>
+install.cmd
+</pre>
+
+<div class="ok"><b>管理者権限は要りません</b>
+利用者のフォルダ (<code>%LOCALAPPDATA%</code>) に置くためです。
+全員で 1 つを共有したい場合は <a href="#s10">10-3</a> をご覧ください。
+</div>
+
+<p>次の順に進みます。</p>
+
+<table>
+<tr><th style="width:60px">順</th><th style="width:230px">すること</th><th>内容</th></tr>
+<tr><td>1</td><td>前提の確認</td><td>Node.js と npm があるか</td></tr>
+<tr><td>2</td><td>配置</td><td><code>%LOCALAPPDATA%\Programs\WorkflowKikanWeb</code> へ複写。<br>
+  <b><code>config.json</code> ・ <code>receipts</code> ・ <code>export</code> は上書きしません</b></td></tr>
+<tr><td>3</td><td>部品の取得</td><td><code>npm install</code> (3 つだけ・約 11 MB)</td></tr>
+<tr><td>4</td><td>画面の組み立て</td><td><code>vite build</code></td></tr>
+<tr><td>5</td><td>データベースの確認</td><td>接続できるか、揃っているか</td></tr>
+<tr><td>6</td><td>データベースの作成</td><td>無ければ作る (<b>デモデータは入れません</b>)</td></tr>
+<tr><td>7</td><td>ショートカット</td><td>デスクトップとスタートメニュー</td></tr>
+</table>
+
+<h3>4-2. 途中で聞かれること</h3>
+
+<table>
+<tr><th style="width:280px">問い</th><th>答え方</th></tr>
+<tr><td>SQL Server の場所</td><td>既定は <code>.\SQLEXPRESS</code>。そのままなら Enter</td></tr>
+<tr><td>データベースを作るか</td><td>まだ無いときだけ聞かれる。<b>既にあれば聞かれません</b></td></tr>
+<tr><td>ショートカットを作るか</td><td>既定は「作る」</td></tr>
+</table>
+
+<h3>4-3. 何も聞かずに構築する</h3>
+
+<p>
+複数台へ配る場合など、すべて既定で進めたいときに使います。
+</p>
+
+<pre>
+powershell -NoProfile -ExecutionPolicy Bypass -File installer\install.ps1 -Silent
+</pre>
+
+<table>
+<tr><th style="width:230px">引数</th><th>内容</th></tr>
+<tr><td><code>-Silent</code></td><td>何も聞かず、既定値で進める</td></tr>
+<tr><td><code>-SqlServer &lt;名前&gt;</code></td><td>SQL Server の場所を指定する</td></tr>
+<tr><td><code>-Port &lt;番号&gt;</code></td><td>待ち受けポートを変える</td></tr>
+<tr><td><code>-InstallDir &lt;パス&gt;</code></td><td>置き場所を変える</td></tr>
+<tr><td><code>-NoShortcut</code></td><td>ショートカットを作らない</td></tr>
+<tr><td><code>-SkipDatabase</code></td><td>データベースには触れない</td></tr>
+<tr><td><code>-Reinitialize</code></td><td><b>既にあるデータベースを作り直す (データは消えます)</b></td></tr>
+</table>
+
+<div class="note"><b>終了コード</b>
+<code>0</code> = 成功 ／ <code>1</code> = 前提が足りない・中止した ／
+<code>2</code> = 複写かデータベースで失敗した。
+配布を自動化する場合は、この値で判定してください。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s5">5. 構築後の確認</h2>
+
+<h3>5-1. データベースを確認する</h3>
+
+<pre>
+cd %LOCALAPPDATA%\Programs\WorkflowKikanWeb\server
+node src\db-setup.js --status
+</pre>
+
+<pre>
+[状態]
+  OK   C001 サンプル空調設備株式会社 → ExpenseAccountingDb
+  OK   C002 サンプル空調サービス株式会社 → ExpenseAccountingDb_C002
+  OK   C003 サンプル設備工業株式会社 → ExpenseAccountingDb_C003
+  OK   すべて揃っています。
+</pre>
+
+<table>
+<tr><th style="width:150px">終了コード</th><th>意味</th></tr>
+<tr><td><code>0</code></td><td>使える</td></tr>
+<tr><td><code>2</code></td><td>接続できない</td></tr>
+<tr><td><code>3</code></td><td>まだ作られていない</td></tr>
+</table>
+
+<h3>5-2. 起動してログインする</h3>
+
+<p>
+デスクトップのショートカット、または <code>start.cmd</code> で起動し、
+ブラウザで <b><code>http://localhost:5180/</code></b> を開きます。
+</p>
+
+<table>
+<tr><th style="width:230px">利用者</th><th style="width:190px">パスワード</th><th>役割</th></tr>
+<tr><td><code>admin</code></td><td><code>Admin#2026</code></td><td>システム管理者</td></tr>
+<tr><td><code>keiri</code></td><td><code>Pass#2026</code></td><td>経理</td></tr>
+<tr><td>その他の初期利用者</td><td><code>Pass#2026</code></td><td>部門長・一般社員など</td></tr>
+</table>
+
+<div class="warn"><b>初期パスワードは必ず変えてください</b>
+運用を始める前に、システム管理者の画面から変更します。
+C# 版と<b>同じ利用者・同じパスワード</b>です (ハッシュの方式をそろえているため)。
+</div>
+
+<h3>5-3. 動いていることの確認</h3>
+
+<table>
+<tr><th style="width:280px">見るところ</th><th>正しい状態</th></tr>
+<tr><td>ログイン画面の会社の一覧</td><td>3 社が出る</td></tr>
+<tr><td>ログイン後の左メニュー</td><td>ロールに応じた機能が出る (経理なら 15 群)</td></tr>
+<tr><td>健康確認 <code>http://localhost:5180/api/health</code></td><td>接続先とデータベースが返る</td></tr>
+<tr><td>試算表を開く</td><td>勘定科目が並ぶ (金額はすべて 0 でよい)</td></tr>
+<tr><td>ブラウザを再読み込みする</td><td><b>ログイン状態が保たれる</b></td></tr>
+</table>
+
+<p>
+計算部分のテストも回せます (構築先ではなく、展開したフォルダで実行します)。
+</p>
+
+<pre>
+npm test
+→ tests 116 / pass 116 / fail 0
+</pre>
+
+<!-- ============================================================ -->
+<h2 id="s6">6. 任意の設定</h2>
+
+<p>
+設定は <code>&lt;導入先&gt;\server\config.json</code> に書きます。
+<b>無ければ既定値で動きます。</b>変更したら<b>サーバーを起動し直してください</b>
+(設定は起動時に 1 度だけ読みます)。
+</p>
+
+<h3>6-1. 設定の一覧</h3>
+
+<table>
+<tr><th style="width:190px">キー</th><th style="width:170px">既定</th><th>内容</th></tr>
+<tr><td><code>sqlServer</code></td><td><code>.\SQLEXPRESS</code></td><td>SQL Server の場所</td></tr>
+<tr><td><code>controlDatabase</code></td><td><code>ExpenseAccountingCtlDb</code></td><td>会社の一覧を持つ統制データベース</td></tr>
+<tr><td><code>defaultCompanyCode</code></td><td>(空)</td><td>ログイン画面で最初に選ぶ会社。空なら親会社</td></tr>
+<tr><td><code>port</code></td><td><code>5180</code></td><td>待ち受けポート</td></tr>
+<tr><td><code>sessionMinutes</code></td><td><code>480</code></td><td>ログインしたままにする時間 (分)</td></tr>
+<tr><td><code>clusterMaxParallel</code></td><td><code>0</code></td><td>分散処理の同時実行数。0 なら CPU 数から決める</td></tr>
+<tr><td><code>nodeId</code></td><td>(空)</td><td>分散処理でのノード名。空なら「マシン名:プロセス ID」</td></tr>
+<tr><td><code>ediPollMinutes</code></td><td><code>5</code></td><td>EDI の取込を何分ごとに見るか。0 なら自動実行しない</td></tr>
+<tr><td><code>receiptFolder</code></td><td>(空)</td><td>証憑の保管先</td></tr>
+<tr><td><code>exportFolder</code></td><td>(空)</td><td>CSV・全銀データの出力先</td></tr>
+<tr><td><code>smtp</code></td><td>(空)</td><td>EDI の失敗通知</td></tr>
+<tr><td><code>entraId</code></td><td>(無効)</td><td>Entra ID でのサインイン (<a href="#s6">6-3</a>)</td></tr>
+<tr><td><code>trustProxy</code></td><td><code>false</code></td><td>逆プロキシの内側に置く場合に <code>true</code></td></tr>
+</table>
+
+<h3>6-2. 接続先を変える</h3>
+
+<pre>
+{
+  "sqlServer": "SRV01\\SQLEXPRESS",
+  "controlDatabase": "ExpenseAccountingCtlDb",
+  "port": 5180
+}
+</pre>
+
+<div class="warn"><b>JSON では円記号を 2 つ重ねます</b>
+<code>SRV01\SQLEXPRESS</code> は <code>"SRV01\\SQLEXPRESS"</code> と書きます。
+1 つだけだと読み込みに失敗し、<b>既定値で起動してしまいます</b>
+(起動時のメッセージに「config.json を読めませんでした」と出ます)。
+</div>
+
+<h3>6-3. Entra ID でサインインできるようにする</h3>
+
+<p>
+Microsoft Entra ID のアカウントでログインできます。<b>アプリ側の実装は済んでいます。</b>
+必要なのは、Entra ID 側でアプリを登録し、その値を <code>config.json</code> に書くことだけです。
+</p>
+
+<div class="warn"><b>テナントの管理者が行う作業です</b>
+アプリの登録とシークレットの発行は、全体管理者またはアプリケーション管理者だけが行えます。
+</div>
+
+<h4>手順</h4>
+
+<table>
+<tr><th style="width:60px">順</th><th style="width:250px">すること</th><th>内容</th></tr>
+<tr><td>1</td><td>アプリを登録する</td><td>
+  <a href="https://entra.microsoft.com/" target="_blank" rel="noopener">Entra 管理センター</a> →
+  <b>[アプリケーション] → [アプリの登録] → [＋ 新規登録]</b><br>
+  種類は<b>単一テナント</b>。プラットフォームは <b>[Web]</b>、リダイレクト URI は<br>
+  <code>http://localhost:5180/api/auth/entra/callback</code></td></tr>
+<tr><td>2</td><td>2 つの ID を控える</td><td>[概要] の
+  <b>アプリケーション (クライアント) ID</b> と <b>ディレクトリ (テナント) ID</b></td></tr>
+<tr><td>3</td><td>シークレットを作る</td><td>
+  <b>[証明書とシークレット] → [クライアント シークレット] → [＋ 新しいクライアント シークレット]</b><br>
+  一覧の <b>[値] の列</b>を控える</td></tr>
+<tr><td>4</td><td>(任意) メールを載せる</td><td>
+  <b>[トークン構成] → [＋ 省略可能な要求の追加]</b> → 種類 <b>[ID]</b> →
+  <code>email</code> と <code>upn</code></td></tr>
+<tr><td>5</td><td>(任意) 権限を整理する</td><td>
+  <b>[API のアクセス許可]</b> から <code>User.Read</code> を削除
+  (Microsoft Graph は呼びません)</td></tr>
+<tr><td>6</td><td>(任意) 使える人を絞る</td><td>
+  <b>[エンタープライズ アプリケーション] → [プロパティ]</b> で「割り当てが必要ですか?」を
+  <b>はい</b> にし、[ユーザーとグループ] で対象者を追加</td></tr>
+<tr><td>7</td><td>設定に書く</td><td>下の <code>config.json</code></td></tr>
+<tr><td>8</td><td>起動し直す</td><td>ログイン画面にボタンが増える</td></tr>
+</table>
+
+<div class="warn"><b>シークレットの [値] は画面を離れると二度と表示されません</b>
+隣の [シークレット ID] ではありません。控え忘れたら作り直してください。
+<b>有効期限が切れるとサインインできなくなります。</b>期限の前に新しいものへ差し替えてください。
+</div>
+
+<pre>
+{
+  "sqlServer": ".\\SQLEXPRESS",
+  "port": 5180,
+
+  "entraId": {
+    "enabled": true,
+    "tenantId": "ディレクトリ (テナント) ID",
+    "clientId": "アプリケーション (クライアント) ID",
+    "clientSecret": "クライアント シークレットの【値】",
+    "allowPasswordLogin": true,
+    "autoLinkByEmail": true
+  }
+}
+</pre>
+
+<table>
+<tr><th style="width:210px">キー</th><th>内容</th></tr>
+<tr><td><code>enabled</code></td><td><code>true</code> で有効。
+  <b><code>tenantId</code> ・ <code>clientId</code> ・ <code>clientSecret</code> がすべて
+  埋まっているときだけ</b>ボタンが出ます</td></tr>
+<tr><td><code>allowPasswordLogin</code></td><td><code>false</code> にするとパスワードでのログインを止める。<br>
+  <b>紐づけが済むまでは <code>true</code> のままにしてください</b> (誰も入れなくなります)</td></tr>
+<tr><td><code>autoLinkByEmail</code></td><td><code>true</code> なら、
+  <code>m_user.Email</code> が一致する利用者に初回だけ自動で紐づける</td></tr>
+<tr><td><code>redirectUri</code></td><td>省略すると要求元から組み立てる。
+  逆プロキシの内側に置く場合だけ、登録した URL をそのまま書く</td></tr>
+</table>
+
+<div class="note"><b>シークレットを設定ファイルに書きたくない場合</b>
+<code>clientSecret</code> を空にして、環境変数 <code>ENTRA_CLIENT_SECRET</code> に入れてください。
+そちらが優先されます。
+</div>
+
+<h4>初回のサインイン</h4>
+
+<p>
+まだ紐づいていない利用者は、<b>1 回だけ「アカウントの紐づけ」の画面</b>になります。
+いつものログインIDとパスワードを入れると、その利用者に結びつきます。
+次回からは Microsoft アカウントだけで入れます。
+</p>
+
+<div class="ok"><b>C# 版との相互運用</b>
+紐づけは C# 版と同じ <code>m_user.EntraObjectId</code> に書きます。
+<b>どちらの版で紐づけても、もう一方でそのまま使えます。</b>
+</div>
+
+<h3>6-4. 会社を増やす</h3>
+
+<p>
+画面から 2 手で終わります。<b>[マスタ] → [グループ会社]</b> を開きます。
+</p>
+
+<table>
+<tr><th style="width:60px">順</th><th style="width:210px">すること</th><th>内容</th></tr>
+<tr><td>1</td><td><b>[会社を追加]</b></td>
+  <td>会社コード・会社名・親会社・持株比率などを入れて保存する。
+      データベース名は会社ごとに別の名前にする</td></tr>
+<tr><td>2</td><td><b>[データベースを作成]</b></td>
+  <td>その会社のデータベースを作り、初期マスタまで入れる。
+      ここまでやって、ログイン画面でその会社を選べるようになる</td></tr>
+</table>
+
+<p>
+コマンドからでも同じことができます。統制データベースにある会社のうち、
+<b>まだデータベースが無いものだけ</b>を作ります。既にあるものには触れません。
+</p>
+
+<pre>
+cd &lt;導入先&gt;\server
+node src\db-setup.js
+</pre>
+
+<div class="warn"><b>会社を足しただけでは使えません</b>
+会社の登録は統制データベースへの 1 行で、業務データの入れ物はまだありません。
+作るまで、一覧の [接続] は「データベースがまだありません」のままになります。
+</div>
+
+<h3>6-5. メール通知 (任意)</h3>
+
+<p>
+EDI の取込に失敗したときの通知です。
+<code>host</code> と <code>fromAddress</code> が空の間は<b>送らず、記録だけ</b>します。
+</p>
+
+<pre>
+{
+  "smtp": {
+    "host": "smtp.example.co.jp",
+    "port": 587,
+    "useSsl": true,
+    "userName": "",
+    "password": "",
+    "fromAddress": "kikan-system@example.co.jp",
+    "fromName": "ワークフロー型基幹システム",
+    "defaultNotifyTo": "joho-system@example.co.jp"
+  }
+}
+</pre>
+
+<h3>6-6. 分散処理のノードを増やす</h3>
+
+<p>
+処理を分けて流したい場合、<b>同じ設定のサーバーを複数台立てる</b>だけです。
+どの処理をどのノードが受け持つかは統制データベースで調整されるため、
+重複して流れることはありません。
+</p>
+
+<pre>
+{
+  "nodeId": "SRV02",
+  "clusterMaxParallel": 4
+}
+</pre>
+
+<div class="warn"><b>ログイン状態は共有されません</b>
+ログイン状態はそれぞれのサーバーのメモリにあります。
+<b>利用者からの接続は 1 台に固定してください</b> (振り分けると、そのつどログインし直しになります)。
+分散処理だけは複数台で正しく動きます。
+</div>
+
+<h3>6-7. 社内へ公開する (HTTPS)</h3>
+
+<p>
+このサーバー自身は HTTPS を終端しません。公開する場合は、
+前段に IIS か nginx を置いて TLS を終端し、<code>http://localhost:5180</code> へ転送します。
+</p>
+
+<pre>
+{
+  "trustProxy": true,
+  "entraId": {
+    "redirectUri": "https://kikan.example.co.jp/api/auth/entra/callback"
+  }
+}
+</pre>
+
+<table>
+<tr><th style="width:210px">設定</th><th>効果</th></tr>
+<tr><td><code>trustProxy: true</code></td><td>
+  <code>X-Forwarded-Proto</code> を見て https と判断する。Cookie に <code>Secure</code> が付く</td></tr>
+<tr><td><code>entraId.redirectUri</code></td><td>
+  外から見える URL を明示する。<b>Entra ID 側にも同じ URL を登録してください</b></td></tr>
+</table>
+
+<div class="warn"><b>インターネットへ直接は公開しないでください</b>
+社内ネットワークか VPN の内側を前提にした作りです。
+</div>
+
+<!-- ============================================================ -->
+<h2 id="s7">7. 入れ替え (更新)</h2>
+
+<p>
+新しい版の ZIP を展開し、<b>もう一度 <code>install.cmd</code> を実行するだけ</b>です。
+</p>
+
+<table>
+<tr><th style="width:230px">扱い</th><th>対象</th></tr>
+<tr><td><b>残します</b></td><td><code>server\config.json</code> ・ <code>receipts</code> ・ <code>export</code></td></tr>
+<tr><td>置き換えます</td><td>プログラム・画面・データベース定義・文書</td></tr>
+<tr><td>触れません</td><td><b>データベースの中身</b></td></tr>
+</table>
+
+<div class="note"><b>先にサーバーを止めてください</b>
+動いたまま入れ替えると、使用中のファイルを置き換えられずに失敗することがあります。
+起動したウィンドウで <b>Ctrl+C</b>、またはタスクマネージャーで <code>node.exe</code> を終了します。
+</div>
+
+<p>
+データベースの定義が変わった版では、入れ替えのあとに一度
+<code>node src\db-setup.js --status</code> を実行し、不足が出ていないかを確認してください。
+</p>
+
+<!-- ============================================================ -->
+<h2 id="s8">8. アンインストール</h2>
+
+<h3>8-1. 先にバックアップを取る</h3>
+
+<div class="warn"><b>データベースは残りますが、先に控えてください</b>
+アンインストールはアプリのフォルダを消すだけで、データベースには触れません。
+それでも、消す前に控えを取っておくことをおすすめします。
+</div>
+
+<pre>
+sqlcmd -S .\SQLEXPRESS -E -Q "BACKUP DATABASE ExpenseAccountingCtlDb TO DISK='C:\backup\ctl.bak' WITH INIT;"
+sqlcmd -S .\SQLEXPRESS -E -Q "BACKUP DATABASE ExpenseAccountingDb TO DISK='C:\backup\c001.bak' WITH INIT;"
+</pre>
+
+<p>
+証憑と出力ファイルも、フォルダごと控えてください
+(<code>config.json</code> の <code>receiptFolder</code> ・ <code>exportFolder</code>。
+既定は導入先の <code>receipts</code> ・ <code>export</code>)。
+</p>
+
+<h3>8-2. 消す</h3>
+
+<pre>
+&lt;導入先&gt;\uninstall.cmd
+</pre>
+
+<table>
+<tr><th style="width:230px">消すもの</th><th>残すもの</th></tr>
+<tr><td>アプリのフォルダ一式<br>デスクトップとスタートメニューのショートカット</td>
+  <td><b>データベース</b> (C# 版と共有しているため)<br>
+  証憑と出力ファイル (導入先の外に置いている場合)</td></tr>
+</table>
+
+<p>
+データベースまで消す場合は、明示的に実行してください。<b>元には戻せません。</b>
+</p>
+
+<pre>
+sqlcmd -S .\SQLEXPRESS -E -Q "DROP DATABASE ExpenseAccountingDb_C003;"
+sqlcmd -S .\SQLEXPRESS -E -Q "DROP DATABASE ExpenseAccountingDb_C002;"
+sqlcmd -S .\SQLEXPRESS -E -Q "DROP DATABASE ExpenseAccountingDb;"
+sqlcmd -S .\SQLEXPRESS -E -Q "DROP DATABASE ExpenseAccountingCtlDb;"
+</pre>
+
+<!-- ============================================================ -->
+<h2 id="s9">9. うまくいかないとき</h2>
+
+<h3>9-1. 構築のとき</h3>
+
+<table>
+<tr><th style="width:330px">現象・メッセージ</th><th>原因と対処</th></tr>
+<tr><td>Node.js が見つかりません</td>
+  <td>導入直後は PATH が反映されていません。<b>コマンドプロンプトを開き直して</b>ください</td></tr>
+<tr><td>ODBC ドライバーが見つかりません</td>
+  <td><code>installer\install-prereq.cmd</code> を管理者として実行。
+  既に別の言語版が入っていると入らないことがあります (3-2)</td></tr>
+<tr><td>npm install が途中で止まる</td>
+  <td>社内プロキシの内側では <code>npm config set proxy</code> ・ <code>https-proxy</code> が要ります。
+  閉じた環境では <a href="#s10">10-5</a> の持ち込み方を</td></tr>
+<tr><td>ログイン タイムアウト</td>
+  <td>名前付きインスタンスのポートが取れていません。<a href="#s10">10-1</a> を</td></tr>
+<tr><td>ユーザー '...' はログインできませんでした</td>
+  <td>その Windows 利用者に SQL Server のログインがありません。
+  <code>sysadmin</code> で追加してください</td></tr>
+<tr><td>CREATE DATABASE 権限がありません</td>
+  <td><code>sysadmin</code> か <code>dbcreator</code> が要ります</td></tr>
+</table>
+
+<h3>9-2. 起動と画面</h3>
+
+<table>
+<tr><th style="width:330px">現象</th><th>原因と対処</th></tr>
+<tr><td>起動してすぐ閉じる</td>
+  <td>コマンドプロンプトから <code>start.cmd</code> を実行し、メッセージを読んでください</td></tr>
+<tr><td>ポートが使用中です</td>
+  <td>別のアプリが 5180 を使っています。<code>config.json</code> の <code>port</code> を変えます</td></tr>
+<tr><td>画面が真っ白</td>
+  <td>画面の組み立てが済んでいません。<code>web> npm run build</code> を実行</td></tr>
+<tr><td>他の PC から開けない</td>
+  <td>Windows ファイアウォールで TCP 5180 の受信を許可してください</td></tr>
+<tr><td>再読み込みするとログイン画面に戻る</td>
+  <td>サーバーが再起動しています (ログイン状態はメモリにあるため)。
+  <code>tmp\server.err.log</code> にエラーが出ていないか確認してください</td></tr>
+</table>
+
+<h3>9-3. Entra ID のサインイン</h3>
+
+<table>
+<tr><th style="width:330px">画面に出る内容</th><th>原因と対処</th></tr>
+<tr><td><code>AADSTS50011</code> リダイレクト URI が一致しない</td>
+  <td>登録した URI と、実際に開いている URL が違います。
+  ポート・<code>http</code>/<code>https</code>・末尾まで見比べてください</td></tr>
+<tr><td><code>AADSTS7000215</code> 無効なクライアント シークレット</td>
+  <td>[シークレット ID] を貼っていませんか。<b>[値] の列</b>です。期限切れでも同じです</td></tr>
+<tr><td><code>AADSTS700016</code> アプリが見つからない</td>
+  <td><code>clientId</code> か <code>tenantId</code> が違います</td></tr>
+<tr><td><code>AADSTS50105</code> 割り当てられていない</td>
+  <td>割り当てを必須にした場合、その利用者を [ユーザーとグループ] に追加してください</td></tr>
+<tr><td>別のテナントのアカウントではサインインできません</td>
+  <td>個人用 Microsoft アカウントか、別のテナントのアカウントです</td></tr>
+<tr><td>ボタンが出ない</td>
+  <td>4 つの値と、<b>サーバーを起動し直したか</b>を確認してください</td></tr>
+</table>
+
+<h3>9-4. 記録の見方</h3>
+
+<table>
+<tr><th style="width:280px">種類</th><th>場所</th></tr>
+<tr><td>操作の記録</td><td>データベースの <code>t_audit_log</code> (画面の [監査ログ] からも見られます)</td></tr>
+<tr><td>想定外のエラー</td><td>サーバーを起動したウィンドウ。
+  裏で動かしている場合は <code>server\tmp\server.err.log</code></td></tr>
+<tr><td>SQL Server の導入</td><td><code>db\_setup\install.log</code></td></tr>
+</table>
+
+<!-- ============================================================ -->
+<h2 id="s10">10. 構築上の留意事項</h2>
+
+<p>
+判断が要るところ、後から効いてくるところを、ここにすべてまとめています。
+</p>
+
+<h3>10-1. 接続に関するもの</h3>
+
+<table>
+<tr><th style="width:250px">項目</th><th>内容</th></tr>
+<tr><td><b>名前付きインスタンスは<br>ポートを自分で調べます</b></td><td>
+  <code>.\SQLEXPRESS</code> をそのまま ODBC に渡すと、名前付きパイプを先に試して
+  「ログイン タイムアウト」で止まります。そのため<b>レジストリから TCP ポートを読んで
+  <code>tcp:localhost,60388</code> の形に直してから</b>接続します。<br>
+  <b>別の PC のインスタンスはレジストリを読めない</b>ため、SQL Server Browser
+  (UDP 1434) に解決させます。閉じている場合は、固定ポートにして
+  <code>"sqlServer": "tcp:SRV01,1433"</code> と書いてください</td></tr>
+<tr><td>認証は Windows 認証だけ</td><td>
+  SQL Server のログイン (ID とパスワード) は使いません。
+  <b>サーバーを動かす Windows 利用者</b>がデータベースへの権限を持つ必要があります</td></tr>
+<tr><td>サービスとして動かす場合</td><td>
+  タスクスケジューラなどで動かすときは、<b>その実行アカウント</b>に権限が要ります。
+  <code>NETWORK SERVICE</code> で動かすなら、SQL Server 側にもそのログインを作ります</td></tr>
+<tr><td>ODBC ドライバーの版</td><td>
+  18 を推奨します。17 でも動きます。<b>両方入っていても構いません</b>
+  (新しい方から順に探します)</td></tr>
+</table>
+
+<h3>10-2. データに関するもの</h3>
+
+<table>
+<tr><th style="width:250px">項目</th><th>内容</th></tr>
+<tr><td><b>C# 版と同じデータを見ます</b></td><td>
+  どちらから登録しても、もう一方に反映されます。<b>同時に使っても構いません</b>。
+  逆に、<b>試しに入れたつもりの本番データを壊さないよう</b>、
+  検証用は別のインスタンスか別のデータベース名にしてください</td></tr>
+<tr><td>デモデータは入りません</td><td>
+  <code>db-setup.js</code> が作るのは<b>空のデータベースと初期マスタ</b>だけです。
+  C# 版の DbSetup で投入したデータは、同じデータベースを見るためそのまま使えます</td></tr>
+<tr><td>照合順序</td><td>
+  <code>Japanese_CI_AS</code> を前提にしています。別の照合順序でも動きますが、
+  <b>かな・大文字小文字の並び順と一致判定が変わります</b>。
+  既存の SQL Server に合わせる場合は、検索結果の並びを確認してください</td></tr>
+<tr><td>会社ごとに 1 データベース</td><td>
+  会社を増やすとデータベースが増えます。<b>バックアップの対象も増えます</b>。
+  統制データベース <code>ExpenseAccountingCtlDb</code> も忘れずに含めてください</td></tr>
+<tr><td>バックアップ</td><td>
+  アプリ側に保持するデータはありません。<b>SQL Server の通常のバックアップ</b>と、
+  証憑・出力フォルダの控えで足ります</td></tr>
+<tr><td>NVARCHAR(MAX) の列</td><td>
+  ODBC の制約で、<b>SELECT の最後に置く</b>必要があります。
+  SQL を追加・改造する場合はご注意ください (掲示の本文・作業依頼の説明などが該当します)</td></tr>
+</table>
+
+<h3>10-3. 権限とセキュリティ</h3>
+
+<table>
+<tr><th style="width:250px">項目</th><th>内容</th></tr>
+<tr><td><b>通信は暗号化されません</b></td><td>
+  HTTP です。ログイン時のパスワードもそのまま流れます。
+  <b>社内ネットワークか VPN の内側</b>を前提にしてください。
+  公開する場合は <a href="#s6">6-7</a> のとおり前段で TLS を終端します</td></tr>
+<tr><td>置き場所が利用者ごと</td><td>
+  既定では <code>%LOCALAPPDATA%</code> 配下です。<b>他の利用者からは見えません</b>。
+  1 台を全員で使う場合は <code>-InstallDir "C:\Apps\WorkflowKikanWeb"</code> のように
+  共有の場所を指定してください (そのフォルダへの書き込み権限が要ります)</td></tr>
+<tr><td>初期パスワード</td><td>
+  <code>admin</code> / <code>Admin#2026</code>、他は <code>Pass#2026</code>。
+  <b>運用を始める前に必ず変えてください</b></td></tr>
+<tr><td>ログイン状態</td><td>
+  サーバーのメモリにあります。<b>サーバーを再起動すると全員ログインし直し</b>になります。
+  業務データは失われません</td></tr>
+<tr><td>多要素認証</td><td>
+  アプリ自身は持ちません。必要な場合は Entra ID でのサインインを使い、
+  <b>テナント側の条件付きアクセス</b>で求めてください</td></tr>
+<tr><td>Entra ID から受け取るもの</td><td>
+  <b>本人の識別情報だけ</b>です。グループやロールは受け取らず、
+  権限は <code>m_user.Role</code> のままです。Microsoft Graph も呼びません</td></tr>
+<tr><td>クライアント シークレットの扱い</td><td>
+  <code>config.json</code> に平文で入ります。
+  <b>このファイルを配布物や版管理に含めないでください</b>。
+  環境変数 <code>ENTRA_CLIENT_SECRET</code> に逃がすこともできます</td></tr>
+</table>
+
+<h3>10-4. 業務上の前提</h3>
+
+<div class="warn"><b>そのまま申告・提出に使わないもの</b>
+次は概算・簡略化です。実務では確認と補正が要ります。
+</div>
+
+<table>
+<tr><th style="width:250px">項目</th><th>内容</th></tr>
+<tr><td>毎月の所得税</td><td>
+  源泉徴収税額表は持っていません。<b>年間の税額を 12 で割る概算</b>です。
+  年末調整で精算する前提であり、税額表とは 1 円単位で一致しません</td></tr>
+<tr><td>年末調整</td><td>ありません。源泉徴収票は毎月の源泉徴収額を合計したものです</td></tr>
+<tr><td>法人税申告書</td><td>別表四と税額計算だけです。別表一・別表五などの様式は作りません</td></tr>
+<tr><td>電子申告 (e-Tax・eLTAX)</td><td>ありません。転記するための金額を出すところまでです</td></tr>
+<tr><td>連結</td><td>
+  未実現利益の消去と持分法の仕訳は<b>自動では作りません</b> (手で入力します)。
+  税効果会計はありません</td></tr>
+<tr><td>経営事項審査の換算表</td><td>
+  <b>仮置き</b>です。年度の告示に合わせて入れ替える必要があります</td></tr>
+<tr><td>外貨</td><td>扱いません。すべて円建てです</td></tr>
+</table>
+
+<h3>10-5. 環境ごとの注意</h3>
+
+<table>
+<tr><th style="width:250px">環境</th><th>内容</th></tr>
+<tr><td><b>インターネットに<br>出られない環境</b></td><td>
+  次の 3 つを別の端末で用意して持ち込みます。<br>
+  ① Node.js の MSI と ODBC Driver 18 の MSI<br>
+  ② SQL Server のメディア (<a href="#s3">3-3</a>)<br>
+  ③ <b><code>node_modules</code></b> — 同じ版の Node.js で <code>server&gt;npm install</code> ・
+  <code>web&gt;npm install</code> を実行し、できた <code>node_modules</code> ごと複写します。
+  <code>install.cmd</code> は既にあれば取得を飛ばします</td></tr>
+<tr><td>社内プロキシの内側</td><td>
+  <code>npm config set proxy http://proxy:8080</code> と
+  <code>npm config set https-proxy http://proxy:8080</code> を先に設定します。
+  Entra ID を使う場合は <code>login.microsoftonline.com</code> への通信も許可してください</td></tr>
+<tr><td>仮想デスクトップ (VDI)</td><td>
+  <code>%LOCALAPPDATA%</code> が毎回消える構成では、<b>共有の場所へ導入</b>してください
+  (<code>-InstallDir</code>)。ログイン状態はサーバー側にあるため、利用者側の環境には残りません</td></tr>
+<tr><td>Windows Server</td><td>
+  winget が無いことがあります。その場合は MSI を手で入れてください (<a href="#s3">3-2</a>)。
+  <b>IE セキュリティ強化の構成</b>が有効だと、取得スクリプトが止まることがあります</td></tr>
+<tr><td>複数台構成</td><td>
+  ログイン状態はそれぞれのメモリにあるため、<b>利用者からの接続は 1 台に固定</b>します。
+  分散処理だけは複数台で正しく動きます (<a href="#s6">6-6</a>)</td></tr>
+<tr><td>スマートフォン</td><td>
+  画面は 1,200 px 以上を想定しています。表が横に広いため、小さな画面では扱いにくくなります</td></tr>
+</table>
+
+<h3>10-6. 運用を始める前の確認</h3>
+
+<table>
+<tr><th style="width:60px"></th><th>確認すること</th></tr>
+<tr><td>□</td><td><code>admin</code> をはじめ、<b>初期パスワードをすべて変えた</b></td></tr>
+<tr><td>□</td><td>会社・部門・勘定科目・取引先のマスタを、自社のものに置き換えた</td></tr>
+<tr><td>□</td><td>SQL Server のバックアップを、<b>統制データベースを含めて</b>組んだ</td></tr>
+<tr><td>□</td><td>証憑と出力の置き場所を決め、バックアップの対象に入れた</td></tr>
+<tr><td>□</td><td>サーバーの自動起動を決めた (タスクスケジューラなど)</td></tr>
+<tr><td>□</td><td>他の PC から使う場合、ファイアウォールで TCP 5180 を許可した</td></tr>
+<tr><td>□</td><td>Entra ID を使う場合、<b>シークレットの有効期限を控えた</b></td></tr>
+<tr><td>□</td><td>経営事項審査を使う場合、換算表を当年度のものに入れ替えた</td></tr>
+</table>
+
+<footer>
+ワークフロー型基幹システム (ブラウザ版) 構築手順書 ／ Node.js + React + SQL Server ／ 2026年9月<br>
+中身の説明は <b>設計書 (全 41 章)</b> を、日々の操作は画面の案内をご覧ください。
+</footer>
+
+</main>
+</div>
+
+</body>
+</html>

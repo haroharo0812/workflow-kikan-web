@@ -1,0 +1,20 @@
+{
+  "name": "workflow-kikan-server",
+  "version": "1.0.0",
+  "description": "ワークフロー型基幹システム (ブラウザ版) のサーバー",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "odbc": "^2.5.0"
+  }
+}

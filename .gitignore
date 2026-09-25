@@ -1,0 +1,6 @@
+node_modules/
+dist/
+tmp/
+receipts/
+export/
+server/config.json
