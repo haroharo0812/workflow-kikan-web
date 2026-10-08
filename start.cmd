@@ -1,53 +1,90 @@
 @echo off
 setlocal
-title ƒ[ƒNƒtƒ[Œ^ŠîŠ²ƒVƒXƒeƒ€ (ƒuƒ‰ƒEƒU”Å)
+rem ã“ã®ç«¯æœ«ã®æ—¢å®šãŒ UTF-8 ã§ã‚‚ cp932 ã§ã‚‚åŒã˜ã‚ˆã†ã«èª­ã‚ã‚‹ã‚ˆã†ã«ã™ã‚‹
+chcp 65001 >nul
+title ãƒ¯ãƒ¼ã‚¯ãƒ•ãƒ­ãƒ¼å‹åŸºå¹¹ã‚·ã‚¹ãƒ†ãƒ  (ãƒ–ãƒ©ã‚¦ã‚¶ç‰ˆ)
 
 cd /d "%~dp0"
 
 echo =====================================================
-echo  ƒ[ƒNƒtƒ[Œ^ŠîŠ²ƒVƒXƒeƒ€ (ƒuƒ‰ƒEƒU”Å)
+echo  ãƒ¯ãƒ¼ã‚¯ãƒ•ãƒ­ãƒ¼å‹åŸºå¹¹ã‚·ã‚¹ãƒ†ãƒ  (ãƒ–ãƒ©ã‚¦ã‚¶ç‰ˆ / React + Node.js)
+echo  http://localhost:5180/
 echo =====================================================
 echo.
 
 where node >nul 2>&1
 if errorlevel 1 goto :nonode
 
+rem æ—¢ã«èµ·å‹•ã—ã¦ã„ãŸã‚‰äºŒé‡ã«ç«‹ã¡ä¸Šã’ãšã€ãƒ–ãƒ©ã‚¦ã‚¶ã ã‘é–‹ã
+rem (node ã‚’é‡ã­ã¦èµ·å‹•ã—ã¦ã‚‚å¾Œã‹ã‚‰èµ·å‹•ã—ãŸæ–¹ãŒ EADDRINUSE ã§è½ã¡ã‚‹ã ã‘ãªã®ã§)
+powershell -NoProfile -Command "try{ Invoke-WebRequest http://localhost:5180/ -UseBasicParsing -TimeoutSec 2 | Out-Null; exit 0 }catch{ exit 1 }" >nul 2>&1
+if not errorlevel 1 goto :already
+
 if not exist "server\node_modules" goto :install
 if not exist "web\node_modules" goto :install
 goto :build
 
 :install
-echo  •K—v‚È•”•i‚ğæ“¾‚µ‚Ä‚¢‚Ü‚· (‰‰ñ‚¾‚¯”•ª‚©‚©‚è‚Ü‚·) ...
-echo.
+echo [1/3] å¿…è¦ãªéƒ¨å“ã‚’å–å¾—ã—ã¦ã„ã¾ã™ (åˆå›ã ã‘æ™‚é–“ãŒã‹ã‹ã‚Šã¾ã™) ...
 pushd server
 call npm install --no-fund --no-audit
+set RC=%errorlevel%
 popd
+if not "%RC%"=="0" goto :installfail
 pushd web
 call npm install --no-fund --no-audit
+set RC=%errorlevel%
 popd
+if not "%RC%"=="0" goto :installfail
 echo.
 
 :build
 if exist "web\dist\index.html" goto :run
-echo  ‰æ–Ê‚ğ‘g‚İ—§‚Ä‚Ä‚¢‚Ü‚· ...
+echo [2/3] ç”»é¢ã‚’çµ„ã¿ç«‹ã¦ã¦ã„ã¾ã™ ...
 pushd web
 call npm run build
+set RC=%errorlevel%
 popd
+if not "%RC%"=="0" goto :buildfail
 echo.
 
 :run
-echo  ƒT[ƒo[‚ğ‹N“®‚µ‚Ü‚·Bƒuƒ‰ƒEƒU‚Å http://localhost:5180/ ‚ğŠJ‚¢‚Ä‚­‚¾‚³‚¢B
-echo  I—¹‚·‚é‚É‚Í‚±‚ÌƒEƒBƒ“ƒhƒE‚Å Ctrl+C ‚ğ‰Ÿ‚µ‚Ä‚­‚¾‚³‚¢B
+echo [3/3] ã‚µãƒ¼ãƒãƒ¼ã‚’èµ·å‹•ã—ã¾ã™ (æ­¢ã‚ã‚‹ã¨ãã¯ã“ã®ç”»é¢ã§ Ctrl+C)...
 echo.
+rem ã‚µãƒ¼ãƒãƒ¼ãŒå¿œã˜ã‚‹ã‚ˆã†ã«ãªã£ã¦ã‹ã‚‰ãƒ–ãƒ©ã‚¦ã‚¶ã‚’é–‹ãã€‚
+rem ã™ãé–‹ãã¨ã€Œæ¥ç¶šã§ãã¾ã›ã‚“ã€ãŒå‡ºã¦ã€åˆ©ç”¨è€…ãŒè‡ªåˆ†ã§å†èª­ã¿è¾¼ã¿ã™ã‚‹ã“ã¨ã«ãªã‚‹ã€‚
+start "" /b powershell -NoProfile -WindowStyle Hidden -Command "for($i=0;$i -lt 60;$i++){try{Invoke-WebRequest http://localhost:5180/ -UseBasicParsing -TimeoutSec 2 | Out-Null; break}catch{Start-Sleep 1}}; Start-Process http://localhost:5180/"
 cd server
 node src\index.js
+endlocal
+exit /b 0
 
+:already
+echo  æ—¢ã«èµ·å‹•ã—ã¦ã„ã¾ã™ã€‚ãƒ–ãƒ©ã‚¦ã‚¶ã§ http://localhost:5180/ ã‚’é–‹ãã¾ã™ã€‚
+start "" http://localhost:5180/
 endlocal
 exit /b 0
 
 :nonode
-echo  [ƒGƒ‰[] Node.js ‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñB
-echo           https://nodejs.org/ ‚©‚ç LTS ”Å‚ğ“ü‚ê‚Ä‚­‚¾‚³‚¢ (22 ˆÈã)B
+echo  [ã‚¨ãƒ©ãƒ¼] Node.js ãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“ã€‚
+echo           https://nodejs.org/ ã‹ã‚‰ LTS ç‰ˆã‚’å…¥ã‚Œã¦ãã ã•ã„ (22 ä»¥ä¸Š)ã€‚
+echo.
+pause
+endlocal
+exit /b 1
+
+:installfail
+echo.
+echo  [ã‚¨ãƒ©ãƒ¼] éƒ¨å“ã®å–å¾— (npm install) ã«å¤±æ•—ã—ã¾ã—ãŸã€‚
+echo           ãƒãƒƒãƒˆãƒ¯ãƒ¼ã‚¯ã«ã¤ãªãŒã£ã¦ã„ã‚‹ã‹ã‚’ç¢ºèªã—ã¦ãã ã•ã„ã€‚
+echo.
+pause
+endlocal
+exit /b 1
+
+:buildfail
+echo.
+echo  [ã‚¨ãƒ©ãƒ¼] ç”»é¢ã®çµ„ã¿ç«‹ã¦ (npm run build) ã«å¤±æ•—ã—ã¾ã—ãŸã€‚
 echo.
 pause
 endlocal
