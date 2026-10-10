@@ -137,7 +137,9 @@ test('C# 版と区分・色・流れ・並びが同じ', { skip: !csharp && 'C# 
 });
 
 test('骨格の CSS は ASP.NET 版と同じ内容', { skip: !fs.existsSync(csharpRoot) && 'C# 版のリポジトリが見つかりません' }, () => {
-  const mine = fs.readFileSync(path.join(root, 'web', 'src', 'shell.css'), 'utf8');
-  const theirs = fs.readFileSync(path.join(csharpRoot, 'src', 'ExpenseAccounting.Web', 'wwwroot', 'css', 'shell.css'), 'utf8');
+  // 改行コードは git の設定で変わるので揃えてから比べる
+  const read = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const mine = read(path.join(root, 'web', 'src', 'shell.css'));
+  const theirs = read(path.join(csharpRoot, 'src', 'ExpenseAccounting.Web', 'wwwroot', 'css', 'shell.css'));
   assert.equal(mine, theirs, 'web/src/shell.css と ASP.NET 版の shell.css が違います');
 });
