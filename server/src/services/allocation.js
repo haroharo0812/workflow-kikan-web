@@ -244,15 +244,41 @@ WHERE RuleCode = @Rule AND PeriodYm = @Period AND Status <> @Canceled;`, {
 
       if (post) await postJournal(tx, actor, journalId);
 
-      const allocationId = int(await tx.scalar(`
+      // C# 版・Java 版と同じく不具合を修正: t_allocation には (RuleCode, PeriodYm) の一意制約 UQ_t_allocation があるため、
+      // 取り消した月に同じ配賦基準で再実行すると INSERT が一意制約違反で失敗していた。
+      // スキーマは変えずに、取り消し済みの行があればその行を新しい内容で使い直す
+      // (取り消した仕訳と赤伝は t_journal に残り、監査ログにも記録する)。
+      const canceled = await tx.scalar(`
+SELECT AllocationId FROM dbo.t_allocation WITH (UPDLOCK)
+WHERE RuleCode = @Rule AND PeriodYm = @Period AND Status = @Canceled;`, {
+        Rule: allocation.ruleCode, Period: allocation.periodYm, Canceled: Codes.AllocCanceled,
+      });
+
+      let allocationId;
+      if (canceled !== null && canceled !== undefined) {
+        allocationId = int(canceled);
+        await tx.execute('DELETE FROM dbo.t_allocation_line WHERE AllocationId = @Id;', { Id: allocationId });
+        await tx.execute(`
+UPDATE dbo.t_allocation
+SET SourceAmount = @Amount, ProjectCount = @Count, JournalId = @Journal, Status = @Status,
+    CreatedAt = SYSDATETIME(), CreatedByUserId = @User
+WHERE AllocationId = @Id;`, {
+          Id: allocationId, Amount: allocation.sourceAmount, Count: allocation.lines.length,
+          Journal: journalId, Status: Codes.AllocPosted, User: actor.userId,
+        });
+        await auditTx(tx, actor, 'ALLOCATION_REEXECUTED', allocationId,
+          `${rule.ruleName} ${periodText(allocation.periodYm)} : 取消済みの配賦を使い直して再実行`);
+      } else {
+        allocationId = int(await tx.scalar(`
 INSERT INTO dbo.t_allocation
  (RuleCode, PeriodYm, SourceAmount, ProjectCount, JournalId, Status, CreatedByUserId)
 OUTPUT INSERTED.AllocationId
 VALUES (@Rule, @Period, @Amount, @Count, @Journal, @Status, @User);`, {
-        Rule: allocation.ruleCode, Period: allocation.periodYm,
-        Amount: allocation.sourceAmount, Count: allocation.lines.length,
-        Journal: journalId, Status: Codes.AllocPosted, User: actor.userId,
-      }));
+          Rule: allocation.ruleCode, Period: allocation.periodYm,
+          Amount: allocation.sourceAmount, Count: allocation.lines.length,
+          Journal: journalId, Status: Codes.AllocPosted, User: actor.userId,
+        }));
+      }
 
       for (const line of allocation.lines) {
         await tx.execute(`
