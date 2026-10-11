@@ -27,13 +27,20 @@ accountingRouter.get('/journals/:id', handler(async (req, res) => {
 }));
 
 accountingRouter.post('/journals', requireAccounting, handler(async (req, res) => {
-  res.json(await req.ctx.journal.create(req.ctx.user, normalizeJournal(req.body)));
+  const j = normalizeJournal(req.body);
+  // 振替伝票から : 明細の消費税額を入れ、伝票単位なら計算し直す (C# 版・Java 版と同じく不具合を修正)
+  if (req.body?.fillLineTax) await req.ctx.journal.prepareVoucherTax(j, null, 'LINE');
+  res.json(await req.ctx.journal.create(req.ctx.user, j));
 }));
 
 accountingRouter.put('/journals/:id', requireAccounting, handler(async (req, res) => {
-  res.json(await req.ctx.journal.update(req.ctx.user, {
-    ...normalizeJournal(req.body), journalId: Number(req.params.id),
-  }));
+  const j = { ...normalizeJournal(req.body), journalId: Number(req.params.id) };
+  if (req.body?.fillLineTax) {
+    // 開いたときと同じ明細は元の税額を使う
+    const cur = await req.ctx.journal.get(j.journalId);
+    await req.ctx.journal.prepareVoucherTax(j, cur?.lines ?? null, cur?.taxCalcMode ?? 'LINE');
+  }
+  res.json(await req.ctx.journal.update(req.ctx.user, j));
 }));
 
 accountingRouter.delete('/journals/:id', requireAccounting, handler(async (req, res) => {
