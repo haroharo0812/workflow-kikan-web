@@ -90,6 +90,59 @@ export function orderForDelete(tables, foreignKeys) {
   return ordered;
 }
 
+/**
+ * 環 (お互いに参照し合う組) の中で、まだ並べきれない表 (環に入っている表と、その親)。小文字で返す。
+ */
+export function stuckTables(tables, foreignKeys) {
+  const lower = (t) => String(t).toLowerCase();
+  const set = new Set(tables.map(lower));
+  const children = new Map(tables.map((t) => [lower(t), new Set()]));
+  for (const { child, parent } of foreignKeys) {
+    if (!set.has(lower(child)) || !set.has(lower(parent))) continue;
+    if (lower(child) === lower(parent)) continue;
+    children.get(lower(parent)).add(lower(child));
+  }
+  const done = new Set();
+  let remaining = tables.map(lower);
+  for (;;) {
+    const ready = remaining.filter((t) => [...children.get(t)].every((c) => done.has(c)));
+    if (ready.length === 0) break;
+    for (const t of ready) done.add(t);
+    remaining = remaining.filter((t) => !done.has(t));
+  }
+  return new Set(remaining);
+}
+
+/**
+ * 消す順番と、その前に NULL にする参照 (環をほどくもの) を決める。
+ *
+ * C# 版・Java 版と同じく不具合を修正: 以前は環 (m_project.EstimateId → t_estimate と
+ * t_estimate.ProjectId → m_project など) があると残りを名前順に並べるだけだったため、
+ * 「参照されているので削除できません」(FK_es_project) で止まっていた。
+ * 環の中の外部キーのうち、列が NULL を許すものを先に NULL にしてからなら、その外部キーは順番から外せる。
+ * 環がほどけるまで繰り返す。
+ *
+ * @param foreignKeys { name, child, parent, columns, nullable } の並び
+ * @returns {{ order: string[], nullFirst: object[] }}
+ */
+export function planForDelete(tables, foreignKeys) {
+  let remainingFks = [...foreignKeys];
+  const nullFirst = [];
+  for (;;) {
+    const order = orderForDelete(tables, remainingFks);
+    const stuck = stuckTables(tables, remainingFks);
+    if (stuck.size === 0) return { order, nullFirst };
+
+    const breakable = remainingFks.filter((f) => f.nullable
+      && stuck.has(String(f.child).toLowerCase()) && stuck.has(String(f.parent).toLowerCase())
+      && String(f.child).toLowerCase() !== String(f.parent).toLowerCase());
+    if (breakable.length === 0) return { order, nullFirst };   // ほどけない。消すときに止まる
+
+    nullFirst.push(...breakable);
+    remainingFks = remainingFks.filter((f) => !breakable.includes(f));
+  }
+}
+
 export class DemoDataService {
   constructor(db, audit, services) {
     this.db = db;
@@ -175,7 +228,10 @@ ORDER BY h.AppliedAt DESC, h.HistoryId DESC;`);
     /* 1 表ずつ COUNT(*) を投げると 130 回の往復になる。UNION ALL で 1 回にまとめる */
     const sql = `SET NOCOUNT ON;\n${targets
       .map((t) => `SELECT N'${t}' AS TableName, COUNT_BIG(*) AS Cnt FROM dbo.[${t}]`)
-      .join('\nUNION ALL\n')};`;
+      .join('\nUNION ALL\n')};
+SET NOCOUNT OFF;`;
+    /* C# 版と違い、ODBC の接続プールは返すときに SET の設定を戻さない (Java 版の HikariCP と同じ)。
+       NOCOUNT が残ると、同じ接続で後に流す DELETE の件数が 0 になるので、ここで戻しておく */
 
     const rows = await this.db.query(sql);
 
@@ -208,10 +264,14 @@ ORDER BY h.AppliedAt DESC, h.HistoryId DESC;`);
     return this.featureNames.get(info.featureKey) ?? info.featureKey;
   }
 
+  /*
+   * ブラウザ版だけの不具合を修正: ODBC は NVARCHAR(MAX) の列 (Detail) より後ろの列を読めない
+   * (「記述子のインデックスが無効です」)。切替の記録が 1 件でもあると履歴が出なかったので、Detail を最後の列にした。
+   */
   async listHistory(max = 100) {
     const rows = await this.db.query(`
 SELECT TOP (@Max) h.HistoryId, h.AppliedAt, h.Action, h.Mode, h.ConstTypeCode, h.ConstTypeName,
-       h.DeletedRows, h.InsertedRows, h.Detail, h.Note, u.UserName AS AppliedByName
+       h.DeletedRows, h.InsertedRows, h.Note, u.UserName AS AppliedByName, h.Detail
 FROM dbo.t_demo_history h
 LEFT JOIN dbo.m_user u ON u.UserId = h.AppliedByUserId
 ORDER BY h.AppliedAt DESC, h.HistoryId DESC;`, { Max: max });
@@ -254,12 +314,28 @@ ORDER BY h.AppliedAt DESC, h.HistoryId DESC;`, { Max: max });
    * 消す
    *==========================================================*/
 
+  /** 外部キー (名前・参照している列・その列が NULL を許すか)。環をほどくのに使う。 */
   async foreignKeys() {
     const rows = await this.db.query(`
-SELECT OBJECT_NAME(f.parent_object_id) AS ChildTable,
-       OBJECT_NAME(f.referenced_object_id) AS ParentTable
-FROM sys.foreign_keys f;`);
-    return rows.map((r) => ({ child: text(r.ChildTable), parent: text(r.ParentTable) }));
+SELECT f.name AS FkName,
+       OBJECT_NAME(f.parent_object_id) AS ChildTable,
+       OBJECT_NAME(f.referenced_object_id) AS ParentTable,
+       c.name AS ColumnName, c.is_nullable AS IsNullable
+FROM sys.foreign_keys f
+JOIN sys.foreign_key_columns fc ON fc.constraint_object_id = f.object_id
+JOIN sys.columns c ON c.object_id = fc.parent_object_id AND c.column_id = fc.parent_column_id
+ORDER BY f.name, fc.constraint_column_id;`);
+    const map = new Map();
+    for (const r of rows) {
+      const name = text(r.FkName);
+      if (!map.has(name)) {
+        map.set(name, { name, child: text(r.ChildTable), parent: text(r.ParentTable), columns: [], nullable: true });
+      }
+      const fk = map.get(name);
+      fk.columns.push(text(r.ColumnName));
+      fk.nullable = fk.nullable && (r.IsNullable === true || Number(r.IsNullable) === 1);
+    }
+    return [...map.values()];
   }
 
   /**
@@ -295,7 +371,8 @@ FROM sys.foreign_keys f;`);
       (await this.db.query('SELECT name FROM sys.tables;')).map((r) => text(r.name).toLowerCase()));
 
     const targets = transactionTables().filter((t) => existing.has(t.toLowerCase()));
-    const order = orderForDelete(targets, await this.foreignKeys());
+    const plan = planForDelete(targets, await this.foreignKeys());
+    const order = plan.order;
 
     const result = {
       mode: Codes.DemoNone, constTypeName: null,
@@ -303,8 +380,16 @@ FROM sys.foreign_keys f;`);
     };
 
     await this.db.transaction(async (tx) => {
+      /* 環をほどく: 参照の列を先に NULL にする (どうせ両方とも消す行) */
+      for (const fk of plan.nullFirst) {
+        const set = fk.columns.map((c) => `[${c}] = NULL`).join(', ');
+        const where = fk.columns.map((c) => `[${c}] IS NOT NULL`).join(' OR ');
+        await tx.execute(`UPDATE dbo.[${fk.child}] SET ${set} WHERE ${where};`);
+      }
+
       for (const table of order) {
-        const deleted = await tx.execute(`DELETE FROM dbo.[${table}];`);
+        // NOCOUNT が接続に残っていても件数が取れるように
+        const deleted = await tx.execute(`SET NOCOUNT OFF; DELETE FROM dbo.[${table}];`);
         if (!(deleted > 0)) continue;
 
         result.deleted.push({
@@ -402,16 +487,20 @@ FROM sys.foreign_keys f;`);
       throw new BusinessError('部門が 1 つも登録されていません。02_master_seed.sql を先に実行してください。');
     }
 
+    /* C# 版・Java 版と同じく不具合を修正: m_partner.IsCustomer / IsSupplier を読んでいたが、その列は
+       スキーマ (db/01_schema.sql) に無く「列名 'IsCustomer' が無効です」で止まっていた。
+       得意先・仕入先の区別は持っていないので、グループ会社ではない有効な取引先から選ぶ */
     const customer = await this.db.scalar(`
 SELECT TOP 1 PartnerCode FROM dbo.m_partner
-WHERE IsActive = 1 AND IsCustomer = 1 ORDER BY PartnerCode;`)
+WHERE IsActive = 1 AND GroupCompanyCode IS NULL ORDER BY PartnerCode;`)
       ?? await this.db.scalar(
         'SELECT TOP 1 PartnerCode FROM dbo.m_partner WHERE IsActive = 1 ORDER BY PartnerCode;');
     if (customer == null) throw new BusinessError('取引先が 1 つも登録されていません。');
 
     const supplier = await this.db.scalar(`
 SELECT TOP 1 PartnerCode FROM dbo.m_partner
-WHERE IsActive = 1 AND IsSupplier = 1 ORDER BY PartnerCode;`) ?? customer;
+WHERE IsActive = 1 AND GroupCompanyCode IS NULL AND PartnerCode <> @Customer
+ORDER BY PartnerCode DESC;`, { Customer: customer }) ?? customer;
 
     const managerId = int(await this.db.scalar(`
 SELECT TOP 1 UserId FROM dbo.m_user WHERE IsActive = 1 ORDER BY
@@ -436,7 +525,9 @@ SELECT TOP 1 UserId FROM dbo.m_user WHERE IsActive = 1 ORDER BY
 
       let projectId;
       try {
-        projectId = await project.save(actor, {
+        // ブラウザ版だけの不具合を修正: save・saveBudget・saveProgress は保存したもの (オブジェクト) を返すので、
+        // そのまま番号として渡すと「Error binding parameters」で止まっていた。番号を取り出して使う
+        projectId = (await project.save(actor, {
           projectCode: code,
           projectName: p.name,
           partnerCode: String(customer),
@@ -449,11 +540,15 @@ SELECT TOP 1 UserId FROM dbo.m_user WHERE IsActive = 1 ORDER BY
           // 1 件目だけ工事進行基準。出来高の計上まで見せる
           recognitionMethod: index === 1 ? Codes.RecogPercentage : Codes.RecogCompleted,
           status: Codes.PjPlanned,
+          // ブラウザ版だけの不具合を修正: 工事の保存は JV の構成員の並びを必ず読むため、渡さないと
+          // 「p.jvMembers is not iterable」で 1 件も作れなかった (JV ではないので空の並び)
+          isJv: false,
+          jvMembers: [],
           jvShareRate: 100,
           isSponsor: true,
           // m_project は業種を列で持っていないので、備考に残して後から追えるようにする
           remarks: `${preset.constTypeCode} ${typeName} のデモ`,
-        }, true);
+        }, true)).projectId;
       } catch (ex) {
         result.warnings.push(`${code} を作れませんでした : ${ex.message}`);
         continue;
@@ -474,7 +569,7 @@ SELECT TOP 1 UserId FROM dbo.m_user WHERE IsActive = 1 ORDER BY
           unitPrice: x.unitPrice,
         }));
 
-        const budgetId = await projectBudget.saveBudget(actor, b);
+        const budgetId = (await projectBudget.saveBudget(actor, b)).budgetId;
         await projectBudget.fixBudget(actor, budgetId);
         created += p.budget.length;
       } catch (ex) {
@@ -507,7 +602,7 @@ SELECT TOP 1 UserId FROM dbo.m_user WHERE IsActive = 1 ORDER BY
           g.progressRate = 35;
           g.assessedAmount = Math.round(p.contract * 0.35);
 
-          const progressId = await projectBudget.saveProgress(actor, g);
+          const progressId = (await projectBudget.saveProgress(actor, g)).progressId;
           await projectBudget.fixProgress(actor, progressId);
           created += 1;
           result.created.push(`出来高 ${code} 35% (${g.assessedAmount.toLocaleString('ja-JP')} 円)`);
