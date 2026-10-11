@@ -365,7 +365,7 @@ VALUES (@Type, @TargetId, @Employee, @Role, @Start, @End, @Rate,
       if (text(cur.Status) === Codes.AsgDone) {
         throw new BusinessError('完了した手配は変更できません。');
       }
-      if (a.rowVer && buf(cur.RowVer) !== a.rowVer) {
+      if (a.rowVer && !sameRowVer(cur.RowVer, a.rowVer)) {
         throw new BusinessError('他の利用者がこの手配を更新しました。画面を再表示してからやり直してください。');
       }
 
@@ -491,4 +491,21 @@ VALUES (@UserId, @LoginId, @EventType, N'ASSIGNMENT', @TargetId, @Detail);`, {
 function trim(s) {
   const t = String(s ?? '').trim();
   return t || null;
+}
+
+/**
+ * 行のバージョン (RowVer) が読み込んだときと同じか。
+ * C# 版・Java 版と同じく不具合を修正: 以前は Buffer どうしを !== で比べていたため常に「違う」になり、
+ * 既存のデータを画面から保存すると必ず「他の利用者が…更新しました」で止まっていた。
+ * 画面から戻ってくる値は JSON にした Buffer ({ type: 'Buffer', data: [...] })・base64 文字列・Buffer のどれでもよい。
+ */
+function sameRowVer(current, given) {
+  const a = buf(current);
+  let b = null;
+  if (Buffer.isBuffer(given)) b = given;
+  else if (typeof given === 'string') b = Buffer.from(given, 'base64');
+  else if (given && Array.isArray(given.data)) b = Buffer.from(given.data);
+  else if (Array.isArray(given)) b = Buffer.from(given);
+  else if (given) b = buf(given);
+  return !!a && !!b && a.equals(b);
 }

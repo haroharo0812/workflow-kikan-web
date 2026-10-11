@@ -453,8 +453,10 @@ WHERE d.PayrollId = @Id;`, { Id: payrollId });
 
       // 健康保険・厚生年金は労使折半なので、会社負担は本人負担と同額とみなす
       const companyShare = sum((r) => num(r.HealthInsurance) + num(r.PensionInsurance));
-      const withheld = sum((r) => num(r.HealthInsurance) + num(r.PensionInsurance)
-        + num(r.EmploymentInsurance) + num(r.IncomeTax) + num(r.ResidentTax));
+      // C# 版・Java 版と同じく不具合を修正: 健保・厚年・雇用・所得税・住民税だけを預り金にしていたため、
+      // その他控除 (OTHERDED) があると「差引支給額 = 総支給額 − 控除合計」との差だけ貸借が合わず、確定できなかった。
+      // 控除合計 (その他控除を含む) をすべて預り金に計上する。
+      const withheld = sum((r) => num(r.TotalDeduction));
       const net = sum((r) => num(r.NetPay));
 
       const lines = [];
