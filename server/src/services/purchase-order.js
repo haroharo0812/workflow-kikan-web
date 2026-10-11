@@ -5,7 +5,7 @@
  * 検収すると費用の仕訳を起票して取引先への債務を作る。
  */
 
-import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today } from '../db/values.js';
+import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import { partnerDueDate } from '../lib/dates.js';
 import { BusinessError } from '../lib/errors.js';
@@ -376,7 +376,7 @@ VALUES (@No, @Req, @Quo, @SQuo, @Partner, @Dept, @Title, @Date, @Delivery, @Plac
           throw new BusinessError(
             `ステータスが「${Codes.OrderStatusName(text(cur.Status))}」に変わっています。画面を再表示してください。`);
         }
-        if (o.rowVer && buf(cur.RowVer) !== o.rowVer) {
+        if (o.rowVer && !sameRowVer(cur.RowVer, o.rowVer)) {
           throw new BusinessError('他の利用者がこの発注を更新しました。画面を再表示してからやり直してください。');
         }
 

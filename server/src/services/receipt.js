@@ -11,7 +11,7 @@
  *       貸) 仮受金       充当しきれなかった額 (過入金)
  */
 
-import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today } from '../db/values.js';
+import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import * as TaxCodes from '../lib/tax-codes.js';
 import { BusinessError } from '../lib/errors.js';
@@ -271,7 +271,7 @@ VALUES (@No, @Partner, @Date, @Acc, @Amount, @Fee, @Status, @Remarks, @User, @Us
           throw new BusinessError(
             `ステータスが「${Codes.ReceiptStatusName(text(cur.Status))}」に変わっています。画面を再表示してください。`);
         }
-        if (receipt.rowVer && buf(cur.RowVer) !== receipt.rowVer) {
+        if (receipt.rowVer && !sameRowVer(cur.RowVer, receipt.rowVer)) {
           throw new BusinessError('他の利用者がこの入金を更新しました。画面を再表示してからやり直してください。');
         }
 

@@ -8,7 +8,7 @@
  * 金額は本システム共通の扱いに合わせてすべて税込。
  */
 
-import { bool, buf, int, num, str, text } from '../db/values.js';
+import { bool, buf, int, num, str, text, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import { BusinessError } from '../lib/errors.js';
 
@@ -309,7 +309,7 @@ VALUES (@Code, @Name, @Kana, @Type, @Cat, @Spec, @Unit, @Price, @Cost, @Proc,
           { C: p.productCode });
         if (!cur) throw new BusinessError('対象の商品が見つかりません。');
 
-        if (p.rowVer && buf(cur.RowVer) !== p.rowVer) {
+        if (p.rowVer && !sameRowVer(cur.RowVer, p.rowVer)) {
           throw new BusinessError('他の利用者がこの商品を更新しました。画面を再表示してからやり直してください。');
         }
 

@@ -5,7 +5,7 @@
  * 単価・金額は本システム共通の扱いに合わせて税込。
  */
 
-import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today } from '../db/values.js';
+import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import * as TaxCodes from '../lib/tax-codes.js';
 import { endOfNextMonth, partnerDueDate } from '../lib/dates.js';
@@ -318,7 +318,7 @@ VALUES (@No, @Quote, @Partner, @Dept, @Title, @Date, @Due, @From, @To,
           throw new BusinessError(
             `ステータスが「${Codes.InvoiceStatusName(text(cur.Status))}」に変わっています。画面を再表示してください。`);
         }
-        if (inv.rowVer && buf(cur.RowVer) !== inv.rowVer) {
+        if (inv.rowVer && !sameRowVer(cur.RowVer, inv.rowVer)) {
           throw new BusinessError('他の利用者がこの請求書を更新しました。画面を再表示してからやり直してください。');
         }
 
