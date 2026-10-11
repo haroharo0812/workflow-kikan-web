@@ -381,7 +381,15 @@ SELECT (SELECT COUNT(*) FROM dbo.t_sales_quotation_line WHERE ProductCode = @C)
           + '先に構成から外してください。');
       }
 
-      await tx.execute('DELETE FROM dbo.m_product WHERE ProductCode = @C;', { C: productCode });
+      try {
+        await tx.execute('DELETE FROM dbo.m_product WHERE ProductCode = @C;', { C: productCode });
+      } catch (e) {
+        // C# 版・Java 版と同じく不具合を修正: 製造ロット・在庫・店舗在庫・生産計画などで使われている商品は
+        // 外部キーで消せず、SQL のエラー (547) がそのまま出ていた。業務のメッセージにして、無効にするよう促す。
+        if (!(e?.odbcErrors ?? []).some((x) => x.code === 547)) throw e;
+        throw new BusinessError(
+          'この商品は製造ロット・在庫・計画などの記録で使われているため削除できません。使わない場合は「無効」にしてください。');
+      }
       await auditTx(tx, actor, 'PRODUCT_DELETED', productCode, null);
     });
   }

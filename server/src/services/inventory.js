@@ -148,13 +148,10 @@ ORDER BY CASE StockState WHEN N'MATERIAL' THEN 1 WHEN N'WIP' THEN 2
 
       const amount = roundAway(diff * current.unitCost);
 
-      await tx.execute(`
-UPDATE dbo.t_inventory
-SET Quantity = @Qty, Amount = @Amount, UpdatedAt = SYSDATETIME()
-WHERE ProductCode = @Code AND StockState = @State;`, {
-        Code: productCode, State: stockState, Qty: actualQuantity,
-        Amount: roundAway(actualQuantity * current.unitCost),
-      });
+      // C# 版・Java 版と同じく不具合を修正: UPDATE だけだったため、まだ在庫の行が無い商品 (帳簿 0) を棚卸で増やすと
+      // 入出庫の履歴だけが残り、在庫の行ができなかった。入庫と同じく、無ければ作る。
+      await upsertStock(tx, productCode, stockState, actualQuantity, current.unitCost,
+        roundAway(actualQuantity * current.unitCost));
 
       await insertMove(tx, actor, moveDate, productCode, stockState, Codes.MoveAdjust,
         diff, current.unitCost, amount, actualQuantity, 'MANUAL', null, String(reason).trim());
