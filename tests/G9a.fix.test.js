@@ -24,6 +24,10 @@ const NAME = process.env.KIKAN_WEB_TESTDB ?? 'ExpenseAccountingDb_WebTest_G9a';
 assert.notEqual(NAME, 'ExpenseAccountingDb', '本番 DB では動かさない');
 
 const db = new Db('.\\SQLEXPRESS', NAME);
+
+// 複製 DB が無いとき (npm test をそのまま流したとき) は飛ばす
+const exists = (await db.scalar('SELECT 1 AS ok;').catch(() => null)) != null;
+const skip = exists ? false : `複製 DB ${NAME} が無いため飛ばします (node tests/support/testdb.mjs create ${NAME})。`;
 const audit = new AuditService(db);
 const master = new MasterService(db, audit);
 const report = new ReportService(db, master);
@@ -34,7 +38,7 @@ after(() => closeAllPools());
 
 const WIDE = { from: '2000-01-01', to: '2100-12-31', limit: 5000 };
 
-test('仕訳以外の種類だけでも探せる (列名のエラーで止まらない)', async () => {
+test('仕訳以外の種類だけでも探せる (列名のエラーで止まらない)', { skip }, async () => {
   for (const s of SOURCES) {
     const f = { ...WIDE, sources: [s.value] };
     const result = await search.search(f);
@@ -75,7 +79,7 @@ before(async () => {
   await db.execute('UPDATE dbo.t_journal SET JournalType = N\'CARRY\' WHERE JournalId = @Id;', { Id: carry.journalId });
 });
 
-test('試算表の借方・貸方のマスから降りた明細の合計が、決算振替の有無どちらでも試算表と一致する', async () => {
+test('試算表の借方・貸方のマスから降りた明細の合計が、決算振替の有無どちらでも試算表と一致する', { skip }, async () => {
   for (const includeTransfer of [false, true]) {
     const tb = await report.getTrialBalance(2026, 1, 13, null, includeTransfer);
 
@@ -110,13 +114,13 @@ test('試算表の借方・貸方のマスから降りた明細の合計が、�
   assert.notEqual(off.periodCredit, on.periodCredit, '複製 DB に損益振替が無く、確かめられない');
 });
 
-test('明細検索の画面 (条件なし) は、今までどおり仕訳の種類や状態で絞らない', async () => {
+test('明細検索の画面 (条件なし) は、今までどおり仕訳の種類や状態で絞らない', { skip }, async () => {
   const result = await search.search({ ...range, accountCode: '6120', sources: ['JOURNAL'], limit: 5000 });
   assert.ok(result.rows.some((r) => String(r.description).includes('未転記のテスト')));
   assert.ok(result.rows.some((r) => String(r.description).includes('次期繰越のテスト')));
 });
 
-test('第 1〜12 期間 (決算振替を含む) のドリルダウンは第 13 期間の決算振替を拾わず、第 1〜13・第 13 期間だけでも試算表と一致する', async () => {
+test('第 1〜12 期間 (決算振替を含む) のドリルダウンは第 13 期間の決算振替を拾わず、第 1〜13・第 13 期間だけでも試算表と一致する', { skip }, async () => {
   const periodDates = async (fromNo, toNo) => {
     const r = await db.first(
       'SELECT MIN(StartDate) AS S, MAX(EndDate) AS E FROM dbo.m_fiscal_period WHERE FiscalYear = 2026 AND PeriodNo BETWEEN @F AND @T;',

@@ -26,6 +26,10 @@ const NAME = process.env.KIKAN_WEB_TESTDB || 'ExpenseAccountingDb_WebTest_G4';
 if (NAME === 'ExpenseAccountingDb') throw new Error('本番の DB では動かさない。');
 
 const db = new Db('.\\SQLEXPRESS', NAME);
+
+// 複製 DB が無いとき (npm test をそのまま流したとき) は飛ばす
+const exists = (await db.scalar('SELECT 1 AS ok;').catch(() => null)) != null;
+const skip = exists ? false : `複製 DB ${NAME} が無いため飛ばします (node tests/support/testdb.mjs create ${NAME})。`;
 const audit = new AuditService(db);
 const master = new MasterService(db, audit);
 const invoice = new InvoiceService(db, audit, master);
@@ -47,7 +51,7 @@ async function csv(...data) {
   return { format, buffer: Buffer.from(lines.join('\r\n') + '\r\n', 'latin1') };
 }
 
-test('EB : 勘定日を読めない行は取り込まず、理由を残す', async () => {
+test('EB : 勘定日を読めない行は取り込まず、理由を残す', { skip }, async () => {
   const actor = await admin();
   const { format, buffer } = await csv(
     '2026/10/01,1,1000,GENKI SHOJI,FURIKOMI',
@@ -66,7 +70,7 @@ test('EB : 勘定日を読めない行は取り込まず、理由を残す', asy
   assert.equal(lines[0].valueDate, '2026-10-01');
 });
 
-test('EB : 入金先の口座科目が空なら入金を作らずに知らせる (ブラウザ版は元から正しい)', async () => {
+test('EB : 入金先の口座科目が空なら入金を作らずに知らせる (ブラウザ版は元から正しい)', { skip }, async () => {
   const actor = await admin();
   const { buffer } = await csv('2026/10/02,1,3333,TEST KAISHA,FURIKOMI');
   const result = await eb.import(actor, { buffer, fileName: 'g4fix_noacc.csv', formatCode: 'CSV_STD' });
@@ -89,7 +93,7 @@ test('EB : 入金先の口座科目が空なら入金を作らずに知らせる
   }
 });
 
-test('EDI : 実行者が見つからなければ失敗として記録し、実行中のまま残さない', async () => {
+test('EDI : 実行者が見つからなければ失敗として記録し、実行中のまま残さない', { skip }, async () => {
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'g4fix-edi-'));
 
   // 複製の本体にだけいる利用者を実行者にする。利用者を引く側 (MasterService) は子会社の複製に向けるので、
