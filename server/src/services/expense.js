@@ -475,6 +475,18 @@ VALUES (@Req, @No, @Date, @Cat, @Acc, @Dept, @Partner, @Desc, @Att, @Amount, @Ta
         throw new BusinessError('下書きの申請のみ削除できます。申請済みのものは取下げてください。');
       }
 
+      // C# 版・Java 版と同じく不具合を修正: 下書きを削除しても証憑の登録 (t_evidence) が残り、
+      // どの申請にも属さない証憑になっていた (証憑は WinForms 版・ASP.NET 版から同じ DB に登録される)。
+      // 登録だけを消す (ファイルの実体は消さない)。フォルダをロックした証憑があれば削除しない。
+      const locked = int(await tx.scalar(
+        'SELECT COUNT(*) FROM dbo.t_evidence WHERE SourceType = @T AND SourceId = @Id AND IsFolderLocked = 1;',
+        { T: 'EXPENSE_REQUEST', Id: requestId }));
+      if (locked > 0) {
+        throw new BusinessError('フォルダをロックした証憑があるため削除できません。先にロックを解除してください。');
+      }
+      await tx.execute('DELETE FROM dbo.t_evidence WHERE SourceType = @T AND SourceId = @Id;',
+        { T: 'EXPENSE_REQUEST', Id: requestId });
+
       await tx.execute('DELETE FROM dbo.t_expense_request WHERE RequestId = @Id;', { Id: requestId });
       await this.#auditTx(tx, actor, 'EXPENSE_DELETED', requestId, text(cur.RequestNo));
     });
