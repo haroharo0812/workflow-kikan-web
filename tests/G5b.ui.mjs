@@ -38,6 +38,19 @@ try {
       }
     }
 
+    // 設備負荷・所要量計算は、デスクトップ版と同じく生産計画の先頭を選んだ状態で開く
+    if (route === '/manufacturing/load' || route === '/manufacturing/mrp') {
+      // 生産計画の選択欄 (選択肢に計画番号 MPS- が並ぶもの) で、選ばれている計画の番号
+      const picked = await page.$$eval('select', (ss) => {
+        const sel = ss.find((x) => [...x.options].some((o) => o.text.startsWith('MPS-')));
+        return sel && sel.value ? sel.options[sel.selectedIndex].text.split(' ')[0] : '';
+      });
+      const rowCount = await page.$$eval('table tbody tr', (rs) => rs.length);
+      if (!picked) { problems++; console.log(`NG ${title} : 生産計画が選ばれていません`); }
+      if (rowCount === 0) { problems++; console.log(`NG ${title} : 表に行が出ていません`); }
+      console.log(`${title} : 生産計画 ${picked} / 表の行 ${rowCount}`);
+    }
+
     // 一覧の先頭の行を選んで、詳細 (明細・内訳) まで出した状態も狭い窓で撮る
     const row = await page.$('table tbody tr');
     if (row) {
