@@ -12,6 +12,7 @@ import * as Codes from '../lib/codes.js';
 import { addDays, parse } from '../lib/dates.js';
 import { BusinessError } from '../lib/errors.js';
 import { nextLotNo, nextMrpRunNo, nextProductionPlanNo, nextSubcontractNo } from './numbering.js';
+import { ratioRound } from './spa.js';
 
 /** 部品表の入れ子をたどる深さの上限。これを超えたら輪になっているとみなす。 */
 const MAX_BOM_LEVEL = 10;
@@ -63,8 +64,8 @@ function shapeWorkcenter(r) {
     description: str(r.Description),
     displayOrder: int(r.DisplayOrder),
     isActive: bool(r.IsActive),
-    // 1 日あたりに流せる時間 (稼働率を考慮後)
-    dailyCapacity: round2(dailyHours * parallelCount * efficiency / 100),
+    // 1 日あたりに流せる時間 (稼働率を考慮後)。C# と同じく小数 2 桁の偶数丸め
+    dailyCapacity: ratioRound(dailyHours * parallelCount * efficiency, 100, 2, false),
     kindName,
     display: `${name} (${kindName})`,
   };
@@ -130,7 +131,8 @@ function shapeSubcontract(r) {
     receivedQty,
     defectQty,
     remainingQty: Math.max(0, orderQty - receivedQty - defectQty),
-    goodRate: orderQty === 0 ? 0 : round1(receivedQty * 100 / orderQty),
+    // C# 版・Java 版と同じく不具合を修正: .5 ちょうどを C# と同じ偶数丸めにする
+    goodRate: ratioRound(receivedQty, orderQty, 1),
     orderDate: dateOnly(r.OrderDate),
     dueDate,
     receivedDate: dateOnly(r.ReceivedDate),
@@ -212,7 +214,7 @@ WHEN NOT MATCHED THEN INSERT
       Order: int(w.displayOrder), Active: w.isActive !== false,
     });
 
-    const capacity = round2(num(w.dailyHours) * (int(w.parallelCount) || 1) * (num(w.efficiency) || 100) / 100);
+    const capacity = ratioRound(num(w.dailyHours) * (int(w.parallelCount) || 1) * (num(w.efficiency) || 100), 100, 2, false);
     await this.audit.log(actor, 'WORKCENTER_SAVE', 'WORKCENTER', w.workcenterCode,
       `${w.workcenterName} (${w.isSubcontract ? '委託' : '自社'}) 能力 ${round1(capacity)}h/日`);
   }
@@ -274,8 +276,13 @@ WHERE l.PlanId = @Id ORDER BY l.[LineNo];`, { Id: planId });
     if (!String(p.title ?? '').trim()) throw new BusinessError('計画の名称を入力してください。');
     if (!String(p.deptCode ?? '').trim()) throw new BusinessError('部門を選んでください。');
     if (p.planTo < p.planFrom) throw new BusinessError('計画期間の終了日は開始日以降にしてください。');
-    if (p.planId > 0 && p.status !== Codes.PlanDraft) {
-      throw new BusinessError('確定した計画は変更できません。');
+    if (p.planId > 0) {
+      // C# 版・Java 版と同じく不具合を修正: 画面から送られた状態 (無ければ DRAFT 扱い) を信じていたため、
+      // 確定済みの計画でも状態を付けずに送ると明細を書き換えられた。いまの状態を DB から読み直して確かめる
+      const current = await this.getPlan(p.planId);
+      if (!current) throw new BusinessError('生産計画が見つかりません。');
+      if (current.status !== Codes.PlanDraft) throw new BusinessError('確定した計画は変更できません。');
+      p.planNo = current.planNo;
     }
 
     for (const l of p.lines) {
@@ -303,6 +310,7 @@ WHERE PlanId = @Id;`, {
         await tx.execute('DELETE FROM dbo.t_production_plan_line WHERE PlanId = @Id;', { Id: planId });
       } else {
         const no = await nextProductionPlanNo(tx, p.planFrom);
+        p.planNo = no;   // 監査ログに番号を残す (C# と同じ。以前は空のまま記録していた)
         planId = int(await tx.scalar(`
 INSERT INTO dbo.t_production_plan
  (PlanNo, Title, DeptCode, PlanFrom, PlanTo, Bucket, Status, Remarks, CreatedByUserId, UpdatedByUserId)
@@ -770,8 +778,13 @@ WHERE l.SubcontractId = @Id ORDER BY l.[LineNo];`, { Id: id });
     if (s.dueDate && s.dueDate < s.orderDate) {
       throw new BusinessError('納期は委託日以降の日付にしてください。');
     }
-    if (s.subcontractId > 0 && s.status !== Codes.SbcDraft) {
-      throw new BusinessError('発注済みの外注加工は変更できません。');
+    if (s.subcontractId > 0) {
+      // C# 版・Java 版と同じく不具合を修正: 画面から送られた状態を信じていたため、発注済みでも
+      // 状態を付けずに送ると書き換えられた。いまの状態を DB から読み直して確かめる
+      const current = await this.getSubcontract(s.subcontractId);
+      if (!current) throw new BusinessError('外注加工が見つかりません。');
+      if (current.status !== Codes.SbcDraft) throw new BusinessError('発注済みの外注加工は変更できません。');
+      s.subcontractNo = current.subcontractNo;
     }
 
     for (const l of s.lines) l.amount = roundAway(num(l.supplyQty) * num(l.unitPrice));
@@ -803,6 +816,7 @@ WHERE SubcontractId = @Id;`, args);
           { Id: subcontractId });
       } else {
         const no = await nextSubcontractNo(tx, s.orderDate);
+        s.subcontractNo = no;   // 監査ログに番号を残す (C# と同じ。以前は空のまま記録していた)
         subcontractId = int(await tx.scalar(`
 INSERT INTO dbo.t_subcontract_order
  (SubcontractNo, PartnerCode, WorkcenterCode, DeptCode, ProductCode, ProcessCode, LotId,
@@ -828,7 +842,7 @@ VALUES (@Id, @No, @Product, @Qty, @Price, @Amount, @Remarks);`, {
       }
 
       await auditTx(tx, actor, 'SUBCONTRACT_SAVED', 'SUBCONTRACT', subcontractId,
-        `${s.subcontractNo} ${s.partnerCode} ${qty(s.orderQty)} (${Codes.SupplyTypeName(s.supplyType)})`);
+        `${s.subcontractNo} ${s.partnerName ?? ''} ${qty(s.orderQty)} (${Codes.SupplyTypeName(s.supplyType)})`);
       return subcontractId;
     });
 
@@ -921,7 +935,8 @@ SET ReceivedQty = ReceivedQty + @Good, DefectQty = DefectQty + @Defect,
 WHERE SubcontractId = @Id;`, {
       Id: id, Good: goodQty, Defect: defectQty,
       Date: receivedDate, Status: Codes.SbcReceived,
-      Note: String(note ?? '').trim() ? `[受入 ${receivedDate.slice(5)}] ${note}` : '',
+      // C# 版と同じ「MM/dd」の形にする (以前は yyyy-MM-dd の後ろを切り出して「MM-dd」になっていた)
+      Note: String(note ?? '').trim() ? `[受入 ${String(receivedDate).slice(5, 10).replace('-', '/')}] ${note}` : '',
       User: actor.userId,
     });
 
@@ -1022,14 +1037,15 @@ ORDER BY pp.ProductCode, pp.[LineNo];`);
         if (!wc) continue;
 
         const capacity = isWorkday(day) ? wc.dailyCapacity : 0;
-        const rate = capacity === 0 ? (hours > 0 ? 999 : 0) : round4(hours * 100 / capacity);
+        // C# と同じ偶数丸め (負荷率は小数 4 桁、負荷は小数 2 桁)
+        const rate = capacity === 0 ? (hours > 0 ? 999 : 0) : ratioRound(hours, capacity, 4);
 
         await tx.execute(`
 INSERT INTO dbo.t_workcenter_load
  (PlanId, WorkcenterCode, LoadDate, CapacityHours, LoadHours, LoadRate, IsOverload)
 VALUES (@Plan, @Wc, @Date, @Cap, @Load, @Rate, @Over);`, {
           Plan: planId, Wc: wcCode, Date: day,
-          Cap: capacity, Load: round2(hours), Rate: rate, Over: hours > capacity,
+          Cap: capacity, Load: ratioRound(hours, 1, 2, false), Rate: rate, Over: hours > capacity,
         });
         n++;
       }
@@ -1090,7 +1106,8 @@ ORDER BY w.DisplayOrder, l.LoadDate;`, { Id: planId });
 
     return [...groups.values()].map((g) => ({
       ...g,
-      loadRate: g.totalCapacity === 0 ? 0 : round1(g.totalLoad * 100 / g.totalCapacity),
+      // C# 版・Java 版と同じく不具合を修正: .5 ちょうどを C# と同じ偶数丸めにする
+      loadRate: ratioRound(g.totalLoad, g.totalCapacity, 1),
     }));
   }
 }

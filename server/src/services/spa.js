@@ -34,9 +34,33 @@ function round4(v) {
 
 function rate(part, whole, digits = 1) {
   if (!whole) return 0;
-  const f = 10 ** digits;
-  return Math.round((part * 100 * f) / whole) / f;
+  return ratioRound(part, whole, digits);
 }
+
+/**
+ * part ÷ whole × 100 を小数 digits 桁へ偶数丸めする (C# の Math.Round(x, digits) と同じ)。
+ * C# 版・Java 版と同じく不具合を修正: Math.round は .5 をいつも切り上げるため、
+ * ちょうど半分のとき (例: 49 ÷ 400 = 12.25%) に C# 版の 12.2% と食い違って 12.3% になっていた。
+ * 小数のずれが出ないよう、値を 10^6 倍した整数 (BigInt) で割り算する。
+ */
+export function ratioRound(part, whole, digits = 1, percent = true) {
+  const SCALE = 1000000;
+  const p = BigInt(Math.round(Number(part ?? 0) * SCALE));
+  const w = BigInt(Math.round(Number(whole ?? 0) * SCALE));
+  if (w === 0n) return 0;
+  const f = 10n ** BigInt(digits);
+  let n = p * f * (percent ? 100n : 1n);
+  let d = w;
+  if (d < 0n) { n = -n; d = -d; }
+  const neg = n < 0n;
+  if (neg) n = -n;
+  let q = n / d;
+  const r2 = (n % d) * 2n;
+  if (r2 > d || (r2 === d && q % 2n === 1n)) q += 1n;
+  const v = Number(neg ? -q : q) / Number(f);
+  return v === 0 ? 0 : v;
+}
+
 
 function shapeStore(r) {
   const storeType = text(r.StoreType);
