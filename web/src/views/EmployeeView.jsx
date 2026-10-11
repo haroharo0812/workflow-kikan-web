@@ -192,11 +192,21 @@ function EmployeeModal({ employee, lookups, onClose, onChanged }) {
   const warnings = issues.filter((i) => !i.isError);
 
   async function save() {
-    const found = await api.post('/api/hr/employees/validate', e);
+    // 固定支給は、項目が選ばれて金額が 0 でない行だけ、同じ項目は先の行だけを保存する
+    // (WinForms 版 ReadPays と同じ。DB 側も一意制約で守っている)
+    const seen = new Set();
+    const fixedPays = (e.fixedPays ?? []).filter((p) => {
+      if (!p.payItemCode || !Number(p.amount) || seen.has(p.payItemCode)) return false;
+      seen.add(p.payItemCode);
+      return true;
+    });
+    const body = { ...e, fixedPays };
+
+    const found = await api.post('/api/hr/employees/validate', body);
     setIssues(found);
     if (found.some((i) => i.isError)) return;
 
-    await api.post('/api/hr/employees', e);
+    await api.post('/api/hr/employees', body);
     onClose();
   }
 
@@ -230,7 +240,10 @@ function EmployeeModal({ employee, lookups, onClose, onChanged }) {
         tabs={[
           { key: 'basic', label: '基本' },
           { key: 'payroll', label: '給与・社会保険' },
-          ...(isNew ? [] : [{ key: 'pay', label: '固定支給' }, { key: 'history', label: '人事履歴' }]),
+          // C# 版・Java 版と同じく不具合を修正: 固定支給は参照だけで追加・変更ができなかった。
+          // 編集できるようにし、新規登録でも入れられるようにする
+          { key: 'pay', label: '固定支給' },
+          ...(isNew ? [] : [{ key: 'history', label: '人事履歴' }]),
         ]}
       />
 
@@ -335,7 +348,9 @@ function EmployeeModal({ employee, lookups, onClose, onChanged }) {
         </>
       )}
 
-      {tab === 'pay' && <FixedPayTab employeeId={e.employeeId} />}
+      {tab === 'pay' && (
+        <FixedPayTab value={e.fixedPays ?? []} onChange={set('fixedPays')} />
+      )}
       {tab === 'history' && <HistoryTab employee={e} positions={positions} lookups={lookups} />}
 
       <ErrorText>{act.error}</ErrorText>
@@ -361,35 +376,91 @@ function EmployeeModal({ employee, lookups, onClose, onChanged }) {
  * 固定支給
  *==========================================================*/
 
-function FixedPayTab({ employeeId }) {
-  const list = useAsync(() => api.get(`/api/hr/employees/${employeeId}/fixed-pays`), [employeeId]);
-  const rows = list.data ?? [];
+function FixedPayTab({ value, onChange }) {
+  const items = useAsync(() => api.get('/api/hr/pay-items'), []);
+  // 社員ごとに入れる固定の支給だけ (自動計算の項目・控除は選ばせない)
+  const choices = (items.data ?? []).filter((i) => i.itemType === 'EARNING' && i.calcType === 'FIXED');
+  const rows = value.map((p, i) => ({ ...p, _i: i }));
+
+  const update = (i, k, v) => onChange(value.map((p, n) => (n === i ? { ...p, [k]: v } : p)));
+  const remove = (i) => onChange(value.filter((_, n) => n !== i));
+  const add = () => onChange([...value, { payItemCode: '', amount: 0, validFrom: null, validTo: null, remarks: '' }]);
+
+  const cell = { width: '100%', boxSizing: 'border-box' };
 
   return (
     <>
       <NoteBox title="固定支給">
         毎月決まって支給する手当です。基本給・役職手当・通勤手当は社員マスタの値を使うため、
-        ここに入れても二重には足されません。追加・変更は保存タブから行います。
+        ここに入れても二重には足されません。変更は「保存」で反映されます。
       </NoteBox>
 
-      <ErrorText>{list.error}</ErrorText>
+      <ErrorText>{items.error}</ErrorText>
 
-      {list.loading ? <Loading /> : (
-        <DataGrid
-          rows={rows}
-          rowKey={(r) => r.employeePayId}
-          maxHeight={260}
-          empty="固定支給の登録がありません。"
-          columns={[
-            { key: 'payItemCode', header: 'コード', width: 100 },
-            { key: 'payItemName', header: '項目', width: 150 },
-            { key: 'amount', header: '金額', width: 110, align: 'num', format: 'money' },
-            { key: 'validFrom', header: '開始', width: 105, format: 'date' },
-            { key: 'validTo', header: '終了', width: 105, format: 'date' },
-            { key: 'remarks', header: '備考' },
-          ]}
-        />
-      )}
+      <Toolbar>
+        <button type="button" className="btn" data-act="pay-add" onClick={add}>行を追加</button>
+      </Toolbar>
+
+      <DataGrid
+        rows={rows}
+        rowKey={(r) => r._i}
+        maxHeight={300}
+        empty="固定支給の登録がありません。「行を追加」から入れます。"
+        columns={[
+          {
+            key: 'payItemCode', header: '項目', width: 170,
+            render: (r) => (
+              <select
+                name={`pay-item-${r._i}`} style={cell} value={r.payItemCode ?? ''}
+                onChange={(ev) => update(r._i, 'payItemCode', ev.target.value)}
+              >
+                <option value="">選んでください</option>
+                {choices.map((i) => <option key={i.payItemCode} value={i.payItemCode}>{i.payItemName}</option>)}
+              </select>
+            ),
+          },
+          {
+            key: 'amount', header: '金額', width: 120, align: 'num',
+            render: (r) => (
+              <input
+                name={`pay-amount-${r._i}`} className="num" type="number" style={cell} value={r.amount ?? ''}
+                onChange={(ev) => update(r._i, 'amount', ev.target.value === '' ? 0 : Number(ev.target.value))}
+              />
+            ),
+          },
+          {
+            key: 'validFrom', header: '開始', width: 140,
+            render: (r) => (
+              <input
+                type="date" style={cell} value={r.validFrom ?? ''}
+                onChange={(ev) => update(r._i, 'validFrom', ev.target.value || null)}
+              />
+            ),
+          },
+          {
+            key: 'validTo', header: '終了', width: 140,
+            render: (r) => (
+              <input
+                type="date" style={cell} value={r.validTo ?? ''}
+                onChange={(ev) => update(r._i, 'validTo', ev.target.value || null)}
+              />
+            ),
+          },
+          {
+            key: 'remarks', header: '備考',
+            render: (r) => (
+              <input
+                name={`pay-remarks-${r._i}`} style={cell} value={r.remarks ?? ''}
+                onChange={(ev) => update(r._i, 'remarks', ev.target.value)}
+              />
+            ),
+          },
+          {
+            key: 'remove', header: '', width: 60,
+            render: (r) => <button type="button" className="btn small" onClick={() => remove(r._i)}>削除</button>,
+          },
+        ]}
+      />
     </>
   );
 }
