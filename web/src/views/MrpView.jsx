@@ -5,7 +5,7 @@
  * 正味所要量を出す。自社製造の分はそのまま製造ロットに落とせる。
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api, qs } from '../api/client.js';
 import { useSession } from '../api/session.jsx';
 import { useAsync, useAction } from '../lib/useAsync.js';
@@ -38,6 +38,22 @@ export default function MrpView() {
   const runRows = runs.data ?? [];
   const rows = results.data ?? [];
   const fixedPlans = (plans ?? []).filter((p) => p.canRunMrp);
+
+  // デスクトップ版 (C#・Java) と同じく、開いたときは計算にかけられる計画 (確定・完了) の先頭を選んでおく。
+  // 利用者が「すべて」に戻したあとは選び直さない
+  const planPicked = useRef(false);
+  useEffect(() => {
+    if (planPicked.current || !plans) return;
+    planPicked.current = true;
+    const first = plans.find((p) => p.canRunMrp || p.status === 'CLOSED');
+    if (first && !planId) setPlanId(String(first.planId));
+  }, [plans, planId]);
+
+  // デスクトップ版と同じく、実行ログの先頭 (いちばん新しい実行) の結果を出しておく
+  useEffect(() => {
+    if (!runs.data) return;
+    if (!runs.data.some((r) => r.mrpRunId === runId)) setRunId(runs.data[0]?.mrpRunId ?? null);
+  }, [runs.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const makeCount = rows.filter((r) => r.sourceType === 'MAKE' && !r.isReleased && r.orderQty > 0).length;
 
