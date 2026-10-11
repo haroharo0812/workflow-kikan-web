@@ -303,7 +303,7 @@ VALUES (@Code, @Name, @Kana, @Partner, @Dept, @Manager, @Site, @Amount, @Contrac
           { Id: projectId });
         if (!cur) throw new BusinessError('対象の工事が見つかりません。');
 
-        if (p.rowVer && buf(cur.RowVer) !== p.rowVer) {
+        if (p.rowVer && !sameRowVer(cur.RowVer, p.rowVer)) {
           throw new BusinessError('他の利用者がこの工事を更新しました。画面を再表示してからやり直してください。');
         }
 
@@ -579,4 +579,21 @@ function round2(v) {
 
 function yen(v) {
   return Math.round(Number(v ?? 0)).toLocaleString('ja-JP');
+}
+
+
+/**
+ * 画面から戻ってきた行の版 (rowVer) が、いまの DB の版と同じか。
+ * 不具合を修正: 以前は `buf(cur.RowVer) !== p.rowVer` で比べていた。Buffer どうしの !== は中身でなく参照を比べ、
+ * しかも画面から戻る rowVer は JSON の { type: 'Buffer', data: [...] } なので、既存の行を保存すると
+ * 必ず「他の利用者が更新しました」になって保存できなかった。中身 (バイト列) で比べる。
+ */
+function sameRowVer(current, given) {
+  const a = buf(current);
+  let b = given;
+  if (b && typeof b === 'object' && !Buffer.isBuffer(b) && Array.isArray(b.data)) b = Buffer.from(b.data);
+  else if (typeof b === 'string') b = Buffer.from(b, /^[0-9a-f]+$/i.test(b) && b.length % 2 === 0 ? 'hex' : 'base64');
+  else if (Array.isArray(b)) b = Buffer.from(b);
+  else b = buf(b);
+  return !!a && !!b && a.equals(b);
 }
