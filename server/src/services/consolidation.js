@@ -1134,8 +1134,10 @@ FROM dbo.t_consol_balance WHERE ConsolidationId = @Id;`, { Id: consolidationId }
     return [...rows.values()]
       .filter((r) => r.simple !== 0 || r.elimDebit !== 0 || r.elimCredit !== 0)
       .map(fillWorksheet)
-      // BS を先に
-      .sort((a, b) => b.statementType.localeCompare(a.statementType)
+      // BS を先に。
+      // C# 版・Java 版と同じく不具合を修正: 文字列の降順 ("PL" > "BS") で並べていて PL が先に来ていた。
+      // コメントどおり、貸借対照表 → 損益計算書の順にする
+      .sort((a, b) => (a.statementType === 'BS' ? 0 : 1) - (b.statementType === 'BS' ? 0 : 1)
         || a.displayOrder - b.displayOrder
         || a.consolAccountCode.localeCompare(b.consolAccountCode));
   }

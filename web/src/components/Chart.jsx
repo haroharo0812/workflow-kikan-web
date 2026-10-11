@@ -43,6 +43,15 @@ export function BarChart({ rows, xKey, series, line = null, height = 220, format
 
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => min + span * t);
 
+  /* C# 版・Java 版と同じく不具合を修正: 横軸のラベルを全部書いていて、会社名のような長いラベルは
+     重なっていた。いちばん長いラベルの幅 (と 8px の間) を目安に間引く */
+  const longest = Math.max(...rows.map((r) => {
+    let w = 0;
+    for (const ch of String(r[xKey] ?? '')) w += ch.charCodeAt(0) < 0x2000 ? 5.5 : 10;
+    return w + 8;
+  }), 1);
+  const step = Math.max(1, Math.ceil(longest / bandW));
+
   return (
     <div style={{ overflowX: 'auto' }}>
       <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', minWidth: 520 }} role="img">
@@ -81,12 +90,14 @@ export function BarChart({ rows, xKey, series, line = null, height = 220, format
                 </rect>
               );
             })}
-            <text
-              x={pad.left + i * bandW + bandW / 2} y={height - 8}
-              textAnchor="middle" fontSize="10" fill="var(--sub)"
-            >
-              {r[xKey]}
-            </text>
+            {i % step === 0 && (
+              <text
+                x={pad.left + i * bandW + bandW / 2} y={height - 8}
+                textAnchor="middle" fontSize="10" fill="var(--sub)"
+              >
+                {r[xKey]}
+              </text>
+            )}
           </g>
         ))}
 
