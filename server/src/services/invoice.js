@@ -433,6 +433,7 @@ WHERE InvoiceId = @Id;`, {
         throw new BusinessError('この請求書には入金があります。先に入金を取り消してください。');
       }
 
+      let draftJournalId = null;
       if (inv.journalId) {
         const status = text(await tx.scalar(
           'SELECT Status FROM dbo.t_journal WHERE JournalId = @Id;', { Id: inv.journalId }));
@@ -441,8 +442,9 @@ WHERE InvoiceId = @Id;`, {
           await reverseJournal(tx, actor, inv.journalId, today(),
             `請求 ${inv.invoiceNo} の発行取消 : ${String(reason).trim()}`);
         } else if (status === Codes.JnlDraft) {
-          await tx.execute('DELETE FROM dbo.t_journal_line WHERE JournalId = @Id;', { Id: inv.journalId });
-          await tx.execute('DELETE FROM dbo.t_journal WHERE JournalId = @Id;', { Id: inv.journalId });
+          // C# 版・Java 版と同じく不具合を修正: 伝票の JournalId が外部キーで参照したまま仕訳を消すと
+          // FK 違反になるため、参照を外した後 (下の UPDATE の後) に消す。
+          draftJournalId = inv.journalId;
         }
       }
 
@@ -455,6 +457,11 @@ WHERE InvoiceId = @Id;`, {
         Id: invoiceId, Status: Codes.InvDraft,
         Reason: `発行取消 : ${String(reason).trim()}`, User: actor.userId,
       });
+
+      if (draftJournalId) {
+        await tx.execute('DELETE FROM dbo.t_journal_line WHERE JournalId = @Id;', { Id: draftJournalId });
+        await tx.execute('DELETE FROM dbo.t_journal WHERE JournalId = @Id;', { Id: draftJournalId });
+      }
 
       await auditTx(tx, actor, 'INVOICE_ISSUE_CANCELED', invoiceId,
         `${inv.invoiceNo} の発行を取消 : ${String(reason).trim()}`);
