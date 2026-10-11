@@ -22,6 +22,7 @@
  */
 
 import { BusinessError } from '../lib/errors.js';
+import * as Codes from '../lib/codes.js';
 import { dateOnly, int, intOrNull, num, str, text } from '../db/values.js';
 
 /** 探せる明細の種類。画面の選択肢もこれを読む。 */
@@ -57,7 +58,11 @@ SELECT N'JOURNAL' AS SourceType, j.JournalId AS SourceId, l.JournalLineId AS Lin
        j.Status,
        ISNULL(l.Description, j.Description) AS Description
 FROM dbo.t_journal_line l
-JOIN dbo.t_journal j ON j.JournalId = l.JournalId`,
+JOIN dbo.t_journal j ON j.JournalId = l.JournalId
+WHERE (@JnlFilter = 0
+       OR (j.JournalType <> @Carry AND (@IncludeTransfer = 1 OR j.JournalType <> @Transfer)))
+  AND (@DrCr IS NULL OR l.DrCr = @DrCr)
+  AND (@Fy IS NULL OR (j.FiscalYear = @Fy AND j.PeriodNo BETWEEN @FromP AND @ToP))`,
 
   EXPENSE: `
 SELECT N'EXPENSE', r.RequestId, l.LineId,
@@ -130,8 +135,8 @@ FROM dbo.t_note n`,
  *==========================================================*/
 
 const FILTER = `
-WHERE (@From IS NULL OR x.SlipDate >= @From)
-  AND (@To   IS NULL OR x.SlipDate <= @To)
+WHERE (@From IS NULL OR x.SlipDate >= @From OR (@Fy IS NOT NULL AND x.SourceType = N'JOURNAL'))
+  AND (@To   IS NULL OR x.SlipDate <= @To   OR (@Fy IS NOT NULL AND x.SourceType = N'JOURNAL'))
   AND (@Account IS NULL OR x.AccountCode = @Account)
   AND (@AccountFrom IS NULL OR x.AccountCode >= @AccountFrom)
   AND (@AccountTo   IS NULL OR x.AccountCode <= @AccountTo)
@@ -147,7 +152,23 @@ function buildParams(f) {
   const n = (v) => (v === null || v === undefined || v === '' ? null : Number(v));
   const s = (v) => (v === null || v === undefined || v === '' ? null : String(v));
 
+  /* C# 版・Java 版と同じく不具合を修正: 集計 (試算表) からのドリルダウンでは、集計と同じ仕訳だけを出す。
+     journalTypes を渡すと次期繰越 (CARRY) を除き、includeTransfer が偽なら損益振替 (TRANSFER) も除く。
+     明細検索の画面 (journalTypes なし) はすべての仕訳を探す。 */
+  const types = f.journalTypes ?? null;
+
   return {
+    JnlFilter: types ? 1 : 0,
+    Carry: Codes.JnlCarry,
+    Transfer: Codes.JnlTransfer,
+    IncludeTransfer: types && types.includeTransfer ? 1 : 0,
+    /* 試算表の借方・貸方のマスから降りるときは、その側の明細だけ (D / C)。仕訳にだけ効く */
+    DrCr: f.drCr === 'D' || f.drCr === 'C' ? f.drCr : null,
+    /* C# 版・Java 版と同じく不具合を修正: 会計期間 (period) を渡すと、仕訳は日付でなく期間番号で絞る
+       (第 13 期間の決算振替を試算表と同じに扱うため)。仕訳以外の伝票は、これまでどおり日付の範囲で探す */
+    Fy: f.period ? Number(f.period.fiscalYear) : null,
+    FromP: f.period ? Number(f.period.fromPeriod) : null,
+    ToP: f.period ? Number(f.period.toPeriod) : null,
     From: s(f.from), To: s(f.to),
     Account: s(f.accountCode),
     AccountFrom: s(f.accountFrom), AccountTo: s(f.accountTo),
@@ -169,7 +190,16 @@ function pickSources(sources) {
 }
 
 function union(sources) {
-  return sources.map((s) => PARTS[s]).join('\nUNION ALL\n');
+  const parts = [];
+
+  /* C# 版・Java 版と同じく不具合を修正: 列の名前は先頭の SELECT (仕訳) にしか付けていないため、
+     仕訳を探さないと名前の無い列ができて「'x' の列 1 に列名が指定されませんでした」で止まっていた
+     (明細検索で内訳から仕訳以外の種類を選んだときなど)。0 行の仕訳を先頭に置いて名前だけを借りる。
+     仕訳の SELECT は WHERE を持つので AND で足す。 */
+  if (sources.length > 0 && sources[0] !== 'JOURNAL') parts.push(`${PARTS.JOURNAL}\n  AND 1 = 0`);
+
+  parts.push(...sources.map((s) => PARTS[s]));
+  return parts.join('\nUNION ALL\n');
 }
 
 function shape(r) {
