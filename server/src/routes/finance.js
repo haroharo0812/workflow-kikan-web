@@ -224,6 +224,12 @@ financeRouter.post('/details/drilldown', handler(async (req, res) => {
     /* 既定は仕訳だけ。呼び出し側が明示したときだけ広げる */
     sources: Array.isArray(b.sources) && b.sources.length > 0 ? b.sources : ['JOURNAL'],
     limit: b.limit || 1000,
+    /* C# 版・Java 版と同じく不具合を修正: 試算表と同じ仕訳だけを出す。
+       次期繰越 (CARRY) は常に除き、損益振替 (TRANSFER) は includeTransfer が偽なら除く (既定は含む)。
+       状態 (試算表からは転記済み POSTED) と、借方・貸方のどちら側か (D / C) も呼び出し側から受け取る。 */
+    journalTypes: { includeTransfer: b.includeTransfer !== false },
+    status: b.status || null,
+    drCr: b.drCr === 'D' || b.drCr === 'C' ? b.drCr : null,
   };
 
   const result = await req.ctx.detailSearch.search(filter);
