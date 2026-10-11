@@ -416,9 +416,13 @@ VALUES (@C, @T, @S, @Status, @U);`, {
     };
 
     const actor = runBy ?? await this.master.getUser(def.runAsUserId);
-    if (!actor) throw new BusinessError('実行する利用者が見つかりません。');
 
     try {
+      // C# 版・Java 版と同じく不具合を修正: 以前はジョブログを「実行中」で入れたあと、ここで例外を投げて抜けていた。
+      // ジョブが実行中のまま残り、連携も 30 分間「実行中」扱いで止まり、予定分のまとめ実行 (edi-runner.js) も
+      // その会社の残りを中断していた。失敗として記録し、通知まで行う。
+      if (!actor) throw new BusinessError('実行する利用者が見つかりません。');
+
       if (def.unsupported) throw new BusinessError(def.unsupported);
 
       const files = collectFiles(def);

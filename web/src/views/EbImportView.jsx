@@ -196,7 +196,8 @@ export default function EbImportView() {
       width: 190,
       render: (r) => (r.partnerCode ? `${r.partnerCode} ${r.partnerName ?? ''}` : ''),
     },
-    { key: 'matchReason', header: '根拠', wrap: true },
+    // 幅の指定が無いと、狭い窓では他の列に押されて 1 文字ずつ折り返し、読めなくなっていた (C# 版の 280 にそろえる)
+    { key: 'matchReason', header: '根拠', width: 280, wrap: true },
     ...(withReceipt ? [{ key: 'receiptNo', header: '入金伝票', width: 130 }] : []),
   ];
 
