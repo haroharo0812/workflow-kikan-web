@@ -11,5 +11,8 @@
     "test": "node --test tests/*.test.js",
     "start": "node server/src/index.js",
     "build": "npm --prefix web run build"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.43.1"
   }
 }

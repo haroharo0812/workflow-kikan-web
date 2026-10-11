@@ -8,13 +8,14 @@ export default defineConfig({
     // 開発中は API だけサーバーへ回す
     proxy: {
       '/api': {
-        target: 'http://localhost:5180',
+        target: `http://localhost:${process.env.KIKAN_API_PORT || 5180}`,
         changeOrigin: false,
       },
     },
   },
   build: {
-    outDir: 'dist',
+    // 自動テストでは環境変数 KIKAN_WEB_OUTDIR で、班ごとに別のフォルダへ組み立てる
+    outDir: process.env.KIKAN_WEB_OUTDIR || 'dist',
     emptyOutDir: true,
     chunkSizeWarningLimit: 1200,
   },

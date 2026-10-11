@@ -98,7 +98,8 @@ const defaults = {
 };
 
 function load() {
-  const file = path.join(serverRoot, 'config.json');
+  // 自動テストでは環境変数 KIKAN_WEB_CONFIG で別の設定ファイル (本番の複製 DB を向くもの) を渡す
+  const file = process.env.KIKAN_WEB_CONFIG || path.join(serverRoot, 'config.json');
   let fromFile = {};
 
   if (fs.existsSync(file)) {
@@ -117,6 +118,8 @@ function load() {
   // シークレットは設定ファイルに書かず、環境変数で渡すこともできる
   merged.entraId.clientSecret =
     process.env.ENTRA_CLIENT_SECRET || merged.entraId.clientSecret || '';
+
+  if (process.env.KIKAN_WEB_PORT) merged.port = Number(process.env.KIKAN_WEB_PORT);
 
   merged.receiptFolder = merged.receiptFolder || path.join(serverRoot, 'receipts');
   merged.exportFolder = merged.exportFolder || path.join(serverRoot, 'export');
