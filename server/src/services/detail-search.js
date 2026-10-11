@@ -61,7 +61,8 @@ FROM dbo.t_journal_line l
 JOIN dbo.t_journal j ON j.JournalId = l.JournalId
 WHERE (@JnlFilter = 0
        OR (j.JournalType <> @Carry AND (@IncludeTransfer = 1 OR j.JournalType <> @Transfer)))
-  AND (@DrCr IS NULL OR l.DrCr = @DrCr)`,
+  AND (@DrCr IS NULL OR l.DrCr = @DrCr)
+  AND (@Fy IS NULL OR (j.FiscalYear = @Fy AND j.PeriodNo BETWEEN @FromP AND @ToP))`,
 
   EXPENSE: `
 SELECT N'EXPENSE', r.RequestId, l.LineId,
@@ -134,8 +135,8 @@ FROM dbo.t_note n`,
  *==========================================================*/
 
 const FILTER = `
-WHERE (@From IS NULL OR x.SlipDate >= @From)
-  AND (@To   IS NULL OR x.SlipDate <= @To)
+WHERE (@From IS NULL OR x.SlipDate >= @From OR (@Fy IS NOT NULL AND x.SourceType = N'JOURNAL'))
+  AND (@To   IS NULL OR x.SlipDate <= @To   OR (@Fy IS NOT NULL AND x.SourceType = N'JOURNAL'))
   AND (@Account IS NULL OR x.AccountCode = @Account)
   AND (@AccountFrom IS NULL OR x.AccountCode >= @AccountFrom)
   AND (@AccountTo   IS NULL OR x.AccountCode <= @AccountTo)
@@ -163,6 +164,11 @@ function buildParams(f) {
     IncludeTransfer: types && types.includeTransfer ? 1 : 0,
     /* 試算表の借方・貸方のマスから降りるときは、その側の明細だけ (D / C)。仕訳にだけ効く */
     DrCr: f.drCr === 'D' || f.drCr === 'C' ? f.drCr : null,
+    /* C# 版・Java 版と同じく不具合を修正: 会計期間 (period) を渡すと、仕訳は日付でなく期間番号で絞る
+       (第 13 期間の決算振替を試算表と同じに扱うため)。仕訳以外の伝票は、これまでどおり日付の範囲で探す */
+    Fy: f.period ? Number(f.period.fiscalYear) : null,
+    FromP: f.period ? Number(f.period.fromPeriod) : null,
+    ToP: f.period ? Number(f.period.toPeriod) : null,
     From: s(f.from), To: s(f.to),
     Account: s(f.accountCode),
     AccountFrom: s(f.accountFrom), AccountTo: s(f.accountTo),

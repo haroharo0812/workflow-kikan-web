@@ -115,3 +115,36 @@ test('明細検索の画面 (条件なし) は、今までどおり仕訳の種�
   assert.ok(result.rows.some((r) => String(r.description).includes('未転記のテスト')));
   assert.ok(result.rows.some((r) => String(r.description).includes('次期繰越のテスト')));
 });
+
+test('第 1〜12 期間 (決算振替を含む) のドリルダウンは第 13 期間の決算振替を拾わず、第 1〜13・第 13 期間だけでも試算表と一致する', async () => {
+  const periodDates = async (fromNo, toNo) => {
+    const r = await db.first(
+      'SELECT MIN(StartDate) AS S, MAX(EndDate) AS E FROM dbo.m_fiscal_period WHERE FiscalYear = 2026 AND PeriodNo BETWEEN @F AND @T;',
+      { F: fromNo, T: toNo });
+    const d = (v) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10));
+    return { from: d(r.S), to: d(r.E) };
+  };
+
+  for (const [fromNo, toNo] of [[1, 12], [1, 13], [13, 13]]) {
+    const tb = await report.getTrialBalance(2026, fromNo, toNo, null, true);
+    const dates = await periodDates(fromNo, toNo);
+
+    for (const account of ['6120', '1330']) {
+      const row = tb.find((r) => r.accountCode === account);
+      const net = row ? row.periodDebit - row.periodCredit : 0;
+
+      /* 画面 (/details/drilldown) と同じ条件 : 期間番号・転記済み・決算振替を含む */
+      const drill = await search.search({
+        ...dates, period: { fiscalYear: 2026, fromPeriod: fromNo, toPeriod: toNo },
+        accountCode: account, sources: ['JOURNAL'], limit: 5000,
+        journalTypes: { includeTransfer: true }, status: 'POSTED',
+      });
+      assert.equal(Math.round(drill.totalAmount) + 0, Math.round(net) + 0, `${account} 第 ${fromNo}〜${toNo} 期間`);
+    }
+  }
+
+  /* 第 13 期間に損益振替があり、1〜12 と 1〜13 で試算表が違うこと (確かめたことになるように) */
+  const t12 = (await report.getTrialBalance(2026, 1, 12, null, true)).find((r) => r.accountCode === '6120');
+  const t13 = (await report.getTrialBalance(2026, 1, 13, null, true)).find((r) => r.accountCode === '6120');
+  assert.notEqual(t12.periodCredit, t13.periodCredit, '第 13 期間に損益振替が無く、確かめられない');
+});

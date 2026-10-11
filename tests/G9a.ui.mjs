@@ -74,15 +74,29 @@ try {
     return foot;
   };
 
-  for (const include of [false, true]) {
-    await app.visit(page, '/report/trial', `G9a_試算表_${include ? '決算振替あり' : '決算振替なし'}`, SIZES.normal);
+  /* 2026 年度の第 1 期間〜toNo 期間にする (第 1〜12 は第 13 期間の決算振替を拾わないこと) */
+  const setPeriods = async (toNo) => {
+    const selects = await page.$$('select');
+    const kinds = await Promise.all(selects.map((s) => s.evaluate((e) => [...e.options].map((o) => o.text).join('|'))));
+    const yearSel = selects[kinds.findIndex((k) => k.includes('2026年度'))];
+    const periodSels = selects.filter((_, i) => kinds[i].includes('決算整理'));
+    await yearSel.select('2026');
+    await new Promise((r) => setTimeout(r, 800));
+    await periodSels[0].select('1');
+    await periodSels[1].select(String(toNo));
+    await new Promise((r) => setTimeout(r, 1500));
+  };
+
+  for (const [include, toNo] of [[false, 13], [true, 13], [true, 12]]) {
+    await app.visit(page, '/report/trial', `G9a_試算表_1から${toNo}期間_${include ? '決算振替あり' : '決算振替なし'}`, SIZES.normal);
+    await setPeriods(toNo);
     if (include) {
       await page.$$eval('label', (ls) => ls.find((l) => l.textContent.includes('決算振替を含む'))?.querySelector('input')?.click());
       await new Promise((r) => setTimeout(r, 1500));
     }
-    const label = include ? '決算振替あり' : '決算振替なし';
+    const label = `1から${toNo}期間_${include ? '決算振替あり' : '決算振替なし'}`;
     let checked = 0;
-    for (const [account, column, side] of [['6120', 3, '借方'], ['1120', 3, '借方'], ['1120', 4, '貸方']]) {
+    for (const [account, column, side] of [['6120', 3, '借方'], ['6120', 4, '貸方'], ['1120', 3, '借方'], ['1120', 4, '貸方']]) {
       const foot = await drillFoot(account, column, `G9a_試算表ドリルダウン_${label}_${account}_${side}`);
       if (foot === null) continue;
       checked++;

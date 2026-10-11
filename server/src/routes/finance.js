@@ -206,14 +206,17 @@ financeRouter.post('/details/drilldown', handler(async (req, res) => {
   const fiscalYear = Number(b.fiscalYear);
   if (!fiscalYear) throw new BusinessError('会計年度を指定してください。');
 
-  const range = await periodRange(
-    req.ctx, fiscalYear,
-    Number(b.fromPeriod) || 1,
-    Number(b.toPeriod) || Number(b.fromPeriod) || 12);
+  const fromPeriod = Number(b.fromPeriod) || 1;
+  const toPeriod = Number(b.toPeriod) || Number(b.fromPeriod) || 12;
+  const range = await periodRange(req.ctx, fiscalYear, fromPeriod, toPeriod);
 
   const filter = {
     from: range.from,
     to: range.to,
+    /* C# 版・Java 版と同じく不具合を修正: 仕訳は日付でなく期間番号で絞る (試算表と同じ決め方)。
+       第 13 期間 (決算整理) の仕訳は日付が期中・期末日のことがあり、日付の範囲だけでは
+       「第 1〜12 期間」に第 13 期間の決算振替まで入り、試算表と合わなかった */
+    period: { fiscalYear, fromPeriod, toPeriod },
     accountCode: b.accountCode || null,
     accountFrom: b.accountFrom || null,
     accountTo: b.accountTo || null,
