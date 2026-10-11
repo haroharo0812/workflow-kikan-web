@@ -72,6 +72,10 @@ export default function GeneralEditView() {
     const saved = req.requestId
       ? await api.put(`/api/general/${req.requestId}`, req)
       : await api.post('/api/general', req);
+    // C# 版・Java 版と同じく不具合を修正: 下書きの保存は済んで申請 (submit) だけ失敗したとき、画面の申請は
+    // 番号 0・古い RowVer のままだったため、直してもう一度押すと同じ下書きがもう 1 件できる
+    // (既存の申請なら「他の利用者が更新しました」で止まる)。保存できた番号と RowVer を画面に戻す。
+    setReq((r) => ({ ...r, requestId: saved.requestId, requestNo: saved.requestNo, rowVer: saved.rowVer }));
 
     if (thenSubmit) await api.post(`/api/general/${saved.requestId}/submit`, {});
     navigate('/general');
