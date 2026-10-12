@@ -5,7 +5,7 @@
  * 能力を超えた日は赤で出し、山崩しの判断に使えるようにする。
  */
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 import { useAsync, useAction } from '../lib/useAsync.js';
 import { date, percent, qty } from '../lib/format.js';
@@ -47,6 +47,21 @@ function LoadTab() {
   const act = useAction(async () => { await load.reload(); });
 
   const rows = load.data ?? [];
+
+  // デスクトップ版 (C#・Java) と同じく、開いたときは生産計画の先頭を選んでおく
+  const planPicked = useRef(false);
+  useEffect(() => {
+    if (planPicked.current || !plans) return;
+    planPicked.current = true;
+    if (plans.length > 0 && !planId) setPlanId(String(plans[0].planId));
+  }, [plans, planId]);
+
+  // デスクトップ版と同じく、作業区の先頭の日ごとの内訳を出しておく
+  useEffect(() => {
+    if (!load.data) return;
+    if (!load.data.some((r) => r.workcenterCode === openCode)) setOpenCode(load.data[0]?.workcenterCode ?? null);
+  }, [load.data]); // eslint-disable-line react-hooks/exhaustive-deps
+
   const overloaded = rows.filter((r) => r.overloadDays > 0);
   const open = rows.find((r) => r.workcenterCode === openCode);
 

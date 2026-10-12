@@ -56,7 +56,12 @@ export default function ExpenseEditView() {
         totalAmount: r.request.totalAmount,
         totalTax: r.request.totalTax,
         totalNet: r.request.totalNet,
-        lines: cur.lines.map((l, i) => ({ ...l, ...pickTax(r.request.lines[i]) })),
+        // ブラウザ版の不具合を修正: 計算結果が変わらなくても明細を新しい配列にしていたため、
+        // 「明細が変わったら計算し直す」が 400ms ごとに繰り返され、明細のある申請を開くと検証の API を呼び続けていた。
+        // 税額が変わった明細があるときだけ置き換える。
+        lines: sameTax(cur.lines, r.request.lines)
+          ? cur.lines
+          : cur.lines.map((l, i) => ({ ...l, ...pickTax(r.request.lines[i]) })),
       }));
       setIssues(r.issues);
     } catch (e) {
@@ -121,6 +126,10 @@ export default function ExpenseEditView() {
     const saved = req.requestId
       ? await api.put(`/api/expense/${req.requestId}`, req)
       : await api.post('/api/expense', req);
+    // C# 版・Java 版と同じく不具合を修正: 下書きの保存は済んで申請 (submit) だけ失敗したとき、画面の申請は
+    // 番号 0・古い RowVer のままだったため、直してもう一度押すと同じ下書きがもう 1 件できる
+    // (既存の申請なら「他の利用者が更新しました」で止まる)。保存できた番号と RowVer を画面に戻す。
+    setReq((r) => ({ ...r, requestId: saved.requestId, requestNo: saved.requestNo, rowVer: saved.rowVer }));
 
     if (thenSubmit) {
       await api.post(`/api/expense/${saved.requestId}/submit`, {});
@@ -185,7 +194,8 @@ export default function ExpenseEditView() {
         </Toolbar>
 
         <div className="gridwrap">
-          <table className="grid">
+          {/* 狭い窓では列が詰まって費目・摘要が読めなくなっていたので、最小幅を決めて横にスクロールさせる */}
+          <table className="grid" style={{ minWidth: 1180 }}>
             <thead>
               <tr>
                 <th style={{ width: 36 }}>No</th>
@@ -336,6 +346,16 @@ const cell = {
 };
 
 /** サーバーが計算した税額だけを取り込む。 */
+/** 画面の明細の税額が、サーバーの計算結果と同じか。 */
+function sameTax(lines, computed) {
+  if (!computed || computed.length !== lines.length) return false;
+  return lines.every((l, i) => {
+    const c = pickTax(computed[i]);
+    return Number(l.taxAmount) === Number(c.taxAmount) && Number(l.netAmount) === Number(c.netAmount)
+      && Number(l.deductibleTax) === Number(c.deductibleTax) && Number(l.nonDeductibleTax) === Number(c.nonDeductibleTax);
+  });
+}
+
 function pickTax(l) {
   if (!l) return {};
   return {

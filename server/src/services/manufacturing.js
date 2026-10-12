@@ -7,7 +7,7 @@
  * 労務費と製造経費は工程の賃率 × 実績時間で求める。
  */
 
-import { bool, buf, dateOnly, dateTime, int, intOrNull, num, str, text } from '../db/values.js';
+import { bool, buf, dateOnly, dateTime, int, intOrNull, num, str, text, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import { BusinessError } from '../lib/errors.js';
 import { nextLotNo } from './numbering.js';
@@ -404,7 +404,7 @@ VALUES (@No, @Product, @Dept, @Qty, @Date, @Status, @Remarks, @User, @User);`, {
           throw new BusinessError(
             `ステータスが「${Codes.LotStatusName(text(cur.Status))}」のロットは編集できません。`);
         }
-        if (lot.rowVer && buf(cur.RowVer) !== lot.rowVer) {
+        if (lot.rowVer && !sameRowVer(cur.RowVer, lot.rowVer)) {
           throw new BusinessError('他の利用者がこのロットを更新しました。画面を再表示してからやり直してください。');
         }
 

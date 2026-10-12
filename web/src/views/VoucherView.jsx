@@ -85,6 +85,9 @@ export default function VoucherView() {
     journalType: head.journalType,
     description: head.description,
     taxCalcMode: head.taxCalcMode,
+    // C# 版・Java 版と同じく不具合を修正: 明細の消費税額をサーバーで入れる (今までは 0 で保存していた)。
+    // 伝票単位なら、明細単位との差だけを調整額にする
+    fillLineTax: true,
     lines: [
       ...rows.filter((r) => Number(r.drAmount) > 0).map((r) => ({
         drCr: 'D', accountCode: r.drAccount, deptCode: r.drDept || '*',
@@ -102,8 +105,11 @@ export default function VoucherView() {
   const doSave = (thenPost) => save.run(async () => {
     const saved = await api.post('/api/accounting/journals', toJournal());
     if (thenPost) await api.post(`/api/accounting/journals/${saved.journalId}/post`, {});
-    setMessage(`${saved.journalNo} を${thenPost ? '登録して転記' : '登録'}しました。`);
+    const taxNote = saved.taxCalcMode === 'VOUCHER'
+      ? ` (消費税 : 伝票単位で計算・調整額 ${money(saved.taxAdjustment)} 円)` : '';
+    // 不具合を修正: 先に知らせてから clear() していたため、clear() がお知らせを消し、登録できたことが表示されなかった
     clear();
+    setMessage(`${saved.journalNo} を${thenPost ? '登録して転記' : '登録'}しました。${taxNote}`);
   });
 
   const accounts = (lookups?.accounts ?? []).filter((a) => !a.isControl);
@@ -156,7 +162,8 @@ export default function VoucherView() {
       </Toolbar>
 
       <div className="gridwrap">
-        <table className="grid">
+        {/* 狭い窓では列を潰さず横にスクロールする (部門の「全社共通」などが切れないように) */}
+        <table className="grid" style={{ minWidth: 1130 }}>
           <thead>
             <tr>
               <th colSpan={4} style={{ textAlign: 'center', background: '#eef4fa' }}>借方</th>

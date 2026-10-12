@@ -8,7 +8,7 @@
  * 金額は本システム共通の扱いに合わせてすべて税込。
  */
 
-import { bool, buf, int, num, str, text } from '../db/values.js';
+import { bool, buf, int, num, str, text, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import { BusinessError } from '../lib/errors.js';
 
@@ -309,7 +309,7 @@ VALUES (@Code, @Name, @Kana, @Type, @Cat, @Spec, @Unit, @Price, @Cost, @Proc,
           { C: p.productCode });
         if (!cur) throw new BusinessError('対象の商品が見つかりません。');
 
-        if (p.rowVer && buf(cur.RowVer) !== p.rowVer) {
+        if (p.rowVer && !sameRowVer(cur.RowVer, p.rowVer)) {
           throw new BusinessError('他の利用者がこの商品を更新しました。画面を再表示してからやり直してください。');
         }
 
@@ -381,7 +381,15 @@ SELECT (SELECT COUNT(*) FROM dbo.t_sales_quotation_line WHERE ProductCode = @C)
           + '先に構成から外してください。');
       }
 
-      await tx.execute('DELETE FROM dbo.m_product WHERE ProductCode = @C;', { C: productCode });
+      try {
+        await tx.execute('DELETE FROM dbo.m_product WHERE ProductCode = @C;', { C: productCode });
+      } catch (e) {
+        // C# 版・Java 版と同じく不具合を修正: 製造ロット・在庫・店舗在庫・生産計画などで使われている商品は
+        // 外部キーで消せず、SQL のエラー (547) がそのまま出ていた。業務のメッセージにして、無効にするよう促す。
+        if (!(e?.odbcErrors ?? []).some((x) => x.code === 547)) throw e;
+        throw new BusinessError(
+          'この商品は製造ロット・在庫・計画などの記録で使われているため削除できません。使わない場合は「無効」にしてください。');
+      }
       await auditTx(tx, actor, 'PRODUCT_DELETED', productCode, null);
     });
   }

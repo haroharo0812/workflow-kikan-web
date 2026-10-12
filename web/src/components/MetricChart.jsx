@@ -28,9 +28,27 @@ function short(value, isRate) {
   return String(Math.round(value));
 }
 
+/** おおよその文字の幅 (全角 1 字 = 文字の大きさ、半角はその 0.55 倍)。 */
+function textWidth(text, fontSize) {
+  let w = 0;
+  for (const ch of String(text ?? '')) w += ch.charCodeAt(0) < 0x2000 ? fontSize * 0.55 : fontSize;
+  return w;
+}
+
+/** 幅に入らない文字は末尾を「…」にする。 */
+function ellipsize(text, fontSize, width) {
+  const s = String(text ?? '');
+  if (textWidth(s, fontSize) <= width) return s;
+  let cut = s;
+  while (cut.length > 1 && textWidth(`${cut}…`, fontSize) > width) cut = cut.slice(0, -1);
+  return `${cut}…`;
+}
+
 export function MetricChart({ kind, data, showLegend = true, showValues = false, height = 260 }) {
   const labels = data?.labels ?? [];
-  const series = data?.series ?? [];
+  // 色の無い系列 (店舗売上・消化率などの画面から来るもの) は黒く塗られていたので、決まった順の色を当てる
+  const series = (data?.series ?? []).map((x, i) => ({ ...x, color: x.color ?? PIE_COLORS[i % PIE_COLORS.length] }));
+  if (data) data = { ...data, series };
 
   if (labels.length === 0 || series.length === 0) {
     return <div className="empty" style={{ padding: 20 }}>この条件では表示するデータがありません。</div>;
@@ -71,10 +89,16 @@ function MetricBars({ data, height, showLegend, showValues, allLines }) {
   const bandW = innerW / Math.max(1, labels.length);
   const barW = bars.length === 0 ? 0 : Math.min((bandW - 8) / bars.length, 42);
 
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => min + span * t);
+  /* 目盛りは 5 本。C# 版・Java 版と同じく不具合を修正: グラフが低いと数字が重なっていたので、
+     1 本あたり 24px 取れる数まで減らす */
+  const tickCount = Math.max(1, Math.min(4, Math.floor(innerH / 24)));
+  const ticks = Array.from({ length: tickCount + 1 }, (_, i) => min + span * (i / tickCount));
 
-  /* 横軸のラベルは、狭いときに間引く (重なると読めない) */
-  const step = Math.max(1, Math.ceil(56 / bandW));
+  /* 横軸のラベルは、狭いときに間引く (重なると読めない)。
+     C# 版・Java 版と同じく不具合を修正: 56px を目安にしていたため、長いラベルが重なっていた。
+     いちばん長いラベルの幅 (と 8px の間) を目安にする */
+  const longest = Math.max(56, ...labels.map((l) => textWidth(l, 10) + 8));
+  const step = Math.max(1, Math.ceil(longest / bandW));
 
   return (
     <div style={{ overflowX: 'auto' }}>
@@ -150,7 +174,9 @@ function MetricBars({ data, height, showLegend, showValues, allLines }) {
         <line x1={pad.left} x2={width - pad.right} y1={y(0)} y2={y(0)} stroke="var(--text)" />
       </svg>
 
-      {showLegend && series.length > 1 && <Legend series={series} />}
+      {showLegend && series.length > 1 && (
+        <Legend series={series.map((s) => ({ ...s, asLine: allLines || s.asLine }))} />
+      )}
     </div>
   );
 }
@@ -164,7 +190,10 @@ function MetricHBar({ data, showValues, height }) {
   const s = series[0];
 
   const width = SIZE.width;
-  const labelW = 130;
+  /* C# 版・Java 版と同じく不具合を修正: 項目名の欄を 130px に固定し 12 文字で切っていたため、
+     全角 12 文字の名前は欄からはみ出して左端が欠けていた。欄の幅を中身に合わせ
+     (最小 130px、最大は幅の 35%)、それでも入らない名前は幅で末尾を「…」にする */
+  const labelW = Math.max(130, Math.min(Math.max(0, ...labels.map((l) => textWidth(l, 11))) + 16, width * 0.35));
   const valueW = showValues ? 92 : 12;
   const innerW = width - labelW - valueW;
 
@@ -196,7 +225,7 @@ function MetricHBar({ data, showValues, height }) {
                 x={labelW - 8} y={top + barH / 2 + 4} textAnchor="end"
                 fontSize="11" fill="var(--text)"
               >
-                {label.length > 12 ? `${label.slice(0, 12)}…` : label}
+                {ellipsize(label, 11, labelW - 12)}
                 <title>{label}</title>
               </text>
 

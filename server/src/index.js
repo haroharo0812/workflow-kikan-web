@@ -93,7 +93,8 @@ app.get('/api/health', async (_req, res) => {
 });
 
 /*--- 画面 (ビルド済みの React) ---*/
-const webDist = path.resolve(serverRoot, '..', 'web', 'dist');
+// 自動テストでは環境変数 KIKAN_WEB_DIST で、班ごとに組み立てた画面のフォルダを渡す
+const webDist = process.env.KIKAN_WEB_DIST || path.resolve(serverRoot, '..', 'web', 'dist');
 if (fs.existsSync(webDist)) {
   app.use(express.static(webDist));
   // 画面側でのページ切り替えに対応する (どのパスでも index.html を返す)

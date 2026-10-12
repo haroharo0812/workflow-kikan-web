@@ -5,7 +5,7 @@
  * 単価・金額は本システム共通の扱いに合わせて税込。
  */
 
-import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today } from '../db/values.js';
+import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import * as TaxCodes from '../lib/tax-codes.js';
 import { endOfNextMonth, partnerDueDate } from '../lib/dates.js';
@@ -318,7 +318,7 @@ VALUES (@No, @Quote, @Partner, @Dept, @Title, @Date, @Due, @From, @To,
           throw new BusinessError(
             `ステータスが「${Codes.InvoiceStatusName(text(cur.Status))}」に変わっています。画面を再表示してください。`);
         }
-        if (inv.rowVer && buf(cur.RowVer) !== inv.rowVer) {
+        if (inv.rowVer && !sameRowVer(cur.RowVer, inv.rowVer)) {
           throw new BusinessError('他の利用者がこの請求書を更新しました。画面を再表示してからやり直してください。');
         }
 
@@ -433,6 +433,7 @@ WHERE InvoiceId = @Id;`, {
         throw new BusinessError('この請求書には入金があります。先に入金を取り消してください。');
       }
 
+      let draftJournalId = null;
       if (inv.journalId) {
         const status = text(await tx.scalar(
           'SELECT Status FROM dbo.t_journal WHERE JournalId = @Id;', { Id: inv.journalId }));
@@ -441,8 +442,9 @@ WHERE InvoiceId = @Id;`, {
           await reverseJournal(tx, actor, inv.journalId, today(),
             `請求 ${inv.invoiceNo} の発行取消 : ${String(reason).trim()}`);
         } else if (status === Codes.JnlDraft) {
-          await tx.execute('DELETE FROM dbo.t_journal_line WHERE JournalId = @Id;', { Id: inv.journalId });
-          await tx.execute('DELETE FROM dbo.t_journal WHERE JournalId = @Id;', { Id: inv.journalId });
+          // C# 版・Java 版と同じく不具合を修正: 伝票の JournalId が外部キーで参照したまま仕訳を消すと
+          // FK 違反になるため、参照を外した後 (下の UPDATE の後) に消す。
+          draftJournalId = inv.journalId;
         }
       }
 
@@ -455,6 +457,11 @@ WHERE InvoiceId = @Id;`, {
         Id: invoiceId, Status: Codes.InvDraft,
         Reason: `発行取消 : ${String(reason).trim()}`, User: actor.userId,
       });
+
+      if (draftJournalId) {
+        await tx.execute('DELETE FROM dbo.t_journal_line WHERE JournalId = @Id;', { Id: draftJournalId });
+        await tx.execute('DELETE FROM dbo.t_journal WHERE JournalId = @Id;', { Id: draftJournalId });
+      }
 
       await auditTx(tx, actor, 'INVOICE_ISSUE_CANCELED', invoiceId,
         `${inv.invoiceNo} の発行を取消 : ${String(reason).trim()}`);

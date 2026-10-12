@@ -27,6 +27,9 @@ export function DrillDown({
   deptCode, partnerCode, projectId,
   expected,          // 集計側の数字。渡すと突き合わせを表示する
   sources,           // 既定は仕訳だけ
+  includeTransfer,   // 損益振替を含めるか (集計と同じにする。既定は含める)
+  status,            // 伝票の状態で絞る (試算表からは転記済み POSTED)
+  drCr,              // 借方 'D' / 貸方 'C' のマスから降りるとき、その側の明細だけ
   onClose,
 }) {
   const [showAll, setShowAll] = useState(false);
@@ -38,6 +41,10 @@ export function DrillDown({
     /* 「すべての伝票」を選ぶと、経費や請求の明細まで広げる */
     sources: showAll ? undefined : (sources ?? ['JOURNAL']),
     limit: 2000,
+    /* C# 版・Java 版と同じく不具合を修正: 集計と同じ条件 (決算振替・状態・借方/貸方) で明細を出す */
+    includeTransfer: includeTransfer ?? true,
+    status,
+    drCr,
   };
 
   const { data, error, loading } = useAsync(

@@ -111,3 +111,21 @@ export function diffDays(a, b) {
   const y = new Date(`${b}T00:00:00`).getTime();
   return Math.round((x - y) / 86400000);
 }
+
+/**
+ * 行のバージョン (ROWVERSION) が同じか。
+ *
+ * 不具合を修正: 以前は各サービスで `buf(cur.RowVer) !== x.rowVer` と比べていた。
+ * Buffer どうしの !== は中身でなく参照を比べ、さらに画面から戻る値は JSON ({type:'Buffer', data:[…]})
+ * なので、既存の行を保存すると必ず「他の利用者が更新しました」になっていた。中身 (バイト列) で比べる。
+ * 画面から戻る形 (JSON の Buffer・バイトの配列・base64 / 16 進の文字列・Buffer) のどれでも受け付ける。
+ */
+export function sameRowVer(current, given) {
+  const a = buf(current);
+  let b = given;
+  if (b && typeof b === 'object' && !Buffer.isBuffer(b) && Array.isArray(b.data)) b = Buffer.from(b.data);
+  else if (typeof b === 'string') b = Buffer.from(b, /^[0-9a-f]+$/i.test(b) && b.length % 2 === 0 ? 'hex' : 'base64');
+  else if (Array.isArray(b)) b = Buffer.from(b);
+  else b = buf(b);
+  return !!a && !!b && a.equals(b);
+}

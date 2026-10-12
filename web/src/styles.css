@@ -43,48 +43,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; colo
 /*============================================================
  * 画面の骨格
  *==========================================================*/
-.shell { display: flex; flex-direction: column; height: 100%; }
-
-.topbar {
-  display: flex; align-items: center; gap: 16px;
-  background: var(--primary-dark); color: #fff;
-  padding: 0 16px; height: 48px; flex: 0 0 48px;
-}
-.topbar .brand { font-weight: 700; font-size: 15px; letter-spacing: .02em; white-space: nowrap; }
-.topbar .spacer { flex: 1; }
-.topbar .who { font-size: 12.5px; opacity: .9; white-space: nowrap; }
-.topbar select {
-  background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.35);
-  border-radius: 3px; padding: 4px 8px; max-width: 260px;
-}
-.topbar select option { color: var(--text); }
-.topbar .linkbtn {
-  background: none; border: 1px solid rgba(255,255,255,.4); color: #fff;
-  border-radius: 3px; padding: 4px 10px; cursor: pointer; font-size: 12.5px;
-}
-.topbar .linkbtn:hover { background: rgba(255,255,255,.15); }
-
-.body { display: flex; flex: 1; min-height: 0; }
-
-.sidemenu {
-  width: 232px; flex: 0 0 232px; overflow-y: auto;
-  background: var(--paper); border-right: 1px solid var(--border);
-}
-.sidemenu .cat {
-  font-size: 11px; color: var(--sub); letter-spacing: .08em;
-  padding: 12px 14px 4px; font-weight: 600;
-}
-.sidemenu a {
-  display: block; padding: 6px 14px; color: var(--text); text-decoration: none;
-  font-size: 13.5px; border-left: 3px solid transparent;
-}
-.sidemenu a:hover { background: var(--primary-light); }
-.sidemenu a.active {
-  background: var(--primary-light); border-left-color: var(--primary);
-  color: var(--primary-dark); font-weight: 600;
-}
-
-.main { flex: 1; min-width: 0; overflow: auto; padding: 18px 22px 40px; }
+/* 上部バー・左メニュー・業務メニューは shell.css (C# 版と同じ見た目の共通部品) */
 
 /*============================================================
  * 見出し・カード

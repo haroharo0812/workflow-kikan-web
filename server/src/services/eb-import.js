@@ -656,6 +656,15 @@ SELECT ImportNo, ImportedAt FROM dbo.t_eb_import WHERE FileHash = @Hash AND Stat
         continue;
       }
 
+      // C# 版・Java 版と同じく不具合を修正: 説明では「日付の読めない行は取り込まない」としているが、取り込もうとしていた。
+      // ブラウザ版では読めなかった文字がそのまま勘定日 (DATE 列) に入り、取込全体が SQL のエラーで止まっていた
+      // (C# 版では入金伝票が今日の日付で計上されていた)。理由を残して読み飛ばす。
+      if (!isIsoDate(Reader.text(rec, Reader.Targets.ValueDate))) {
+        result.warnings.push(`${rec.lineNo} 行目 : 勘定日を読めないため取り込みません。`);
+        result.skippedCount += 1;
+        continue;
+      }
+
       deposits.push(rec);
     }
 
@@ -1231,4 +1240,11 @@ ORDER BY i.InvoiceDate;`,
     lines.push('9' + ' '.repeat(199));
     return lines;
   }
+}
+
+/** 読み取りで正規化した勘定日 (yyyy-MM-dd) として正しい日付か。 */
+function isIsoDate(v) {
+  if (!v || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
+  const d = new Date(`${v}T00:00:00Z`);
+  return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v;
 }

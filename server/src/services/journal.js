@@ -490,9 +490,49 @@ WHERE JournalId = @Id;`, {
     const taxes = await this.#taxMap();
     const mode = parseRounding(await this.master.getConfig(Codes.CfgTaxRounding, 'FLOOR'));
 
-    const copy = journal.lines.map((l) => ({ ...l }));
+    // C# 版・Java 版と同じく不具合を修正: 画面から来た明細の税額 (振替伝票では 0) のまま計算すると、
+    // 税額全体が差額になっていた。明細単位の税額を基準にして、伝票単位との差だけを出す
+    const copy = journal.lines.map((l) => ({ ...l, taxAmount: lineTaxOf(l, taxes, mode) }));
     const adjustment = applyVoucherTax(copy, taxes, mode);
     return { lines: copy, adjustment };
+  }
+
+  /**
+   * 振替伝票を保存する前の消費税の仕上げ (C# 版 JournalService.PrepareVoucherTax と同じ動き)。
+   *
+   * C# 版・Java 版と同じく不具合を修正: 振替伝票は明細の消費税額を 0 で保存し、
+   * 「伝票単位」を選んでも計算し直していなかった。
+   * ・明細に税額を入れる。開いたときの明細 (loadedLines) に、貸借・科目・税区分・金額が同じ明細があれば
+   *   その税額をそのまま使い、無ければ明細単位の計算 (resetLineTax と同じ式) で求める
+   * ・伝票単位なら、明細単位の税額を基準に計算し直し、調整額は端数の差だけにする
+   * ・伝票単位で保存した伝票を明細単位に戻したときは、寄せた調整額を外す
+   * journal を書き換えて返す。
+   */
+  async prepareVoucherTax(journal, loadedLines = null, loadedTaxCalcMode = 'LINE') {
+    const taxes = await this.#taxMap();
+    const mode = parseRounding(await this.master.getConfig(Codes.CfgTaxRounding, 'FLOOR'));
+    const voucher = journal.taxCalcMode === 'VOUCHER';
+    const pool = [...(loadedLines ?? [])];
+    const same = (a, b) => a.drCr === b.drCr
+      && String(a.accountCode ?? '').toUpperCase() === String(b.accountCode ?? '').toUpperCase()
+      && String(a.taxCode ?? '').toUpperCase() === String(b.taxCode ?? '').toUpperCase()
+      && Number(a.amount) === Number(b.amount);
+
+    journal.lines = journal.lines.map((l) => {
+      if (!l.taxCode) return { ...l, taxAmount: 0 };
+      if (voucher || loadedTaxCalcMode === 'VOUCHER') return { ...l, taxAmount: lineTaxOf(l, taxes, mode) };
+      const i = pool.findIndex((o) => same(o, l));
+      if (i >= 0) return { ...l, taxAmount: Number(pool.splice(i, 1)[0].taxAmount ?? 0) };
+      return { ...l, taxAmount: lineTaxOf(l, taxes, mode) };
+    });
+
+    if (voucher) {
+      journal.taxAdjustment = applyVoucherTax(journal.lines, taxes, mode);
+    } else {
+      journal.taxCalcMode = 'LINE';
+      journal.taxAdjustment = 0;
+    }
+    return journal;
   }
 
   /** 明細単位に戻す。 */
@@ -500,11 +540,14 @@ WHERE JournalId = @Id;`, {
     const taxes = await this.#taxMap();
     const mode = parseRounding(await this.master.getConfig(Codes.CfgTaxRounding, 'FLOOR'));
 
-    const lines = journal.lines.map((l) => {
-      const tax = taxes.get(l.taxCode);
-      if (!tax || tax.taxRate <= 0) return { ...l, taxAmount: 0 };
-      return { ...l, taxAmount: taxFromGross(l.amount, tax.taxRate, mode) };
-    });
+    const lines = journal.lines.map((l) => ({ ...l, taxAmount: lineTaxOf(l, taxes, mode) }));
     return { lines, adjustment: 0 };
   }
+}
+
+/** 明細単位の消費税額 (税区分が無い・税率 0 なら 0)。 */
+function lineTaxOf(l, taxes, mode) {
+  const tax = l.taxCode ? taxes.get(l.taxCode) : null;
+  if (!tax || tax.taxRate <= 0) return 0;
+  return taxFromGross(l.amount, tax.taxRate, mode);
 }

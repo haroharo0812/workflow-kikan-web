@@ -7,7 +7,7 @@
  * 金額は本システム共通の扱いに合わせて税込で持ち、消費税は明細単位で計算する。
  */
 
-import { bool, buf, dateOnly, dateTime, int, intOrNull, num, str, text, today } from '../db/values.js';
+import { bool, buf, dateOnly, dateTime, int, intOrNull, num, str, text, today, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import { BusinessError } from '../lib/errors.js';
 import { nextQuotationNo } from './numbering.js';
@@ -260,7 +260,7 @@ VALUES (@No, @Req, @Partner, @PQNo, @Title, @Date, @Valid, @Days, @Terms,
             `ステータスが「${Codes.QuotationStatusName(text(cur.Status))}」に変わっています。`
             + '画面を再表示してください。');
         }
-        if (q.rowVer && buf(cur.RowVer) !== q.rowVer) {
+        if (q.rowVer && !sameRowVer(cur.RowVer, q.rowVer)) {
           throw new BusinessError('他の利用者がこの見積を更新しました。画面を再表示してからやり直してください。');
         }
 

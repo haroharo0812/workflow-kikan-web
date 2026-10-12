@@ -10,8 +10,7 @@
  */
 
 import {
-  addDays, buf, dateOnly, dateTime, diffDays, int, intOrNull, num, str, text, today,
-} from '../db/values.js';
+  addDays, buf, dateOnly, dateTime, diffDays, int, intOrNull, num, str, text, today, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import { BusinessError } from '../lib/errors.js';
 import { nextTaskNo } from './numbering.js';
@@ -309,7 +308,7 @@ SELECT TaskNo, Status, ProgressRate, AssigneeUserId, RowVer
 FROM dbo.t_task WITH (UPDLOCK) WHERE TaskId = @Id;`, { Id: id });
 
         if (!cur) throw new BusinessError('対象の作業依頼が見つかりません。');
-        if (t.rowVer && buf(cur.RowVer) !== t.rowVer) {
+        if (t.rowVer && !sameRowVer(cur.RowVer, t.rowVer)) {
           throw new BusinessError('他の利用者がこの作業依頼を更新しました。画面を再表示してからやり直してください。');
         }
 

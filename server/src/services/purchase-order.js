@@ -5,7 +5,7 @@
  * 検収すると費用の仕訳を起票して取引先への債務を作る。
  */
 
-import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today } from '../db/values.js';
+import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import { partnerDueDate } from '../lib/dates.js';
 import { BusinessError } from '../lib/errors.js';
@@ -376,7 +376,7 @@ VALUES (@No, @Req, @Quo, @SQuo, @Partner, @Dept, @Title, @Date, @Delivery, @Plac
           throw new BusinessError(
             `ステータスが「${Codes.OrderStatusName(text(cur.Status))}」に変わっています。画面を再表示してください。`);
         }
-        if (o.rowVer && buf(cur.RowVer) !== o.rowVer) {
+        if (o.rowVer && !sameRowVer(cur.RowVer, o.rowVer)) {
           throw new BusinessError('他の利用者がこの発注を更新しました。画面を再表示してからやり直してください。');
         }
 
@@ -630,6 +630,7 @@ WHERE PurchaseOrderId = @Id;`, {
         }
       }
 
+      let draftJournalId = null;
       if (o.journalId) {
         const status = text(await tx.scalar(
           'SELECT Status FROM dbo.t_journal WHERE JournalId = @Id;', { Id: o.journalId }));
@@ -638,8 +639,9 @@ WHERE PurchaseOrderId = @Id;`, {
           await reverseJournal(tx, actor, o.journalId, today(),
             `発注 ${o.orderNo} の検収取消 : ${String(reason).trim()}`);
         } else if (status === Codes.JnlDraft) {
-          await tx.execute('DELETE FROM dbo.t_journal_line WHERE JournalId = @Id;', { Id: o.journalId });
-          await tx.execute('DELETE FROM dbo.t_journal WHERE JournalId = @Id;', { Id: o.journalId });
+          // C# 版・Java 版と同じく不具合を修正: 伝票の JournalId が外部キーで参照したまま仕訳を消すと
+          // FK 違反になるため、参照を外した後 (下の UPDATE の後) に消す。
+          draftJournalId = o.journalId;
         }
       }
 
@@ -653,6 +655,11 @@ WHERE PurchaseOrderId = @Id;`, {
         Id: orderId, Status: Codes.PoOrdered,
         Reason: `検収取消 : ${String(reason).trim()}`, User: actor.userId,
       });
+
+      if (draftJournalId) {
+        await tx.execute('DELETE FROM dbo.t_journal_line WHERE JournalId = @Id;', { Id: draftJournalId });
+        await tx.execute('DELETE FROM dbo.t_journal WHERE JournalId = @Id;', { Id: draftJournalId });
+      }
 
       await auditTx(tx, actor, 'ORDER_RECEIPT_CANCELED', orderId,
         `${o.orderNo} の検収を取消 : ${String(reason).trim()}`);
@@ -836,6 +843,15 @@ function addDaysIso(isoDate, days) {
   d.setDate(d.getDate() + days);
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+
+/**
+ * 会計の四捨五入 (0.5 は絶対値の大きいほうへ。C# の MidpointRounding.AwayFromZero)。
+ * ブラウザ版の不具合を修正: recalculate で使っているのにこのファイルに定義が無く、
+ * 発注の保存・再計算が ReferenceError (roundAway is not defined) で止まっていた。
+ */
+function roundAway(v) {
+  return v < 0 ? -Math.round(-v) : Math.round(v);
 }
 
 function shorten(s, max) {

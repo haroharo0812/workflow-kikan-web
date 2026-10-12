@@ -5,7 +5,7 @@
  * 見積の時点で粗利が分かるようにする。受注したら発注と請求へ展開できる。
  */
 
-import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today } from '../db/values.js';
+import { buf, dateOnly, dateTime, int, intOrNull, num, str, text, today, sameRowVer } from '../db/values.js';
 import * as Codes from '../lib/codes.js';
 import * as TaxCodes from '../lib/tax-codes.js';
 import { addDays, partnerDueDate } from '../lib/dates.js';
@@ -412,7 +412,7 @@ VALUES (@No, @Partner, @Dept, @Title, @Date, @Expiry, @Delivery, @Place, @Terms,
           throw new BusinessError(
             `ステータスが「${Codes.SalesQuoteStatusName(text(cur.Status))}」に変わっています。画面を再表示してください。`);
         }
-        if (q.rowVer && buf(cur.RowVer) !== q.rowVer) {
+        if (q.rowVer && !sameRowVer(cur.RowVer, q.rowVer)) {
           throw new BusinessError('他の利用者がこの見積を更新しました。画面を再表示してからやり直してください。');
         }
 

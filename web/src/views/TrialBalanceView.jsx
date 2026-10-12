@@ -144,7 +144,7 @@ export default function TrialBalanceView() {
                     onClick={(e) => {
                       if (r.periodDebit === 0) return;
                       e.stopPropagation();
-                      setDrill({ row: r, expected: r.periodDebit });
+                      setDrill({ row: r, expected: r.periodDebit, drCr: 'D' });
                     }}
                   >
                     {r.periodDebit === 0 ? '' : money(r.periodDebit)}
@@ -155,7 +155,7 @@ export default function TrialBalanceView() {
                     onClick={(e) => {
                       if (r.periodCredit === 0) return;
                       e.stopPropagation();
-                      setDrill({ row: r, expected: -r.periodCredit });
+                      setDrill({ row: r, expected: -r.periodCredit, drCr: 'C' });
                     }}
                   >
                     {r.periodCredit === 0 ? '' : money(r.periodCredit)}
@@ -179,6 +179,8 @@ export default function TrialBalanceView() {
         </div>
       )}
 
+      {/* C# 版・Java 版と同じく不具合を修正: 試算表と同じ条件で明細を出す。
+          転記済みだけ・「決算振替を含む」と同じ・押したマスの側 (借方 / 貸方) だけ */}
       {drill && (
         <DrillDown
           title={`${drill.row.accountCode} ${drill.row.accountName}`}
@@ -188,6 +190,9 @@ export default function TrialBalanceView() {
           accountCode={drill.row.accountCode}
           deptCode={deptCode || undefined}
           expected={drill.expected}
+          status="POSTED"
+          includeTransfer={includeTransfer}
+          drCr={drill.drCr}
           onClose={() => setDrill(null)}
         />
       )}

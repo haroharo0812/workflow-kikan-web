@@ -558,7 +558,11 @@ SELECT SnapshotId, TableName, RowCnt, DataKb, IndexKb, TotalKb, Reads, Writes, L
     if (!from) throw new BusinessError('比べるもとの記録が見つかりません。');
     if (!to) throw new BusinessError('比べる先の記録が見つかりません。');
 
-    if (from.takenAt > to.takenAt) [from, to] = [to, from];
+    /* C# 版・Java 版と同じく不具合を修正: 記録の時刻は秒までなので、同じ秒に取った 2 つは前後が決まらず、
+       逆の順に比べてしまうことがあった。同じ時刻なら番号の小さいほうを前とする (一覧の並びと同じ) */
+    const fromAt = new Date(from.takenAt).getTime();
+    const toAt = new Date(to.takenAt).getTime();
+    if (fromAt > toAt || (fromAt === toAt && from.snapshotId > to.snapshotId)) [from, to] = [to, from];
 
     const features = await this.#featureNames();
     const before = new Map(from.tables.map((t) => [t.tableName.toLowerCase(), t]));

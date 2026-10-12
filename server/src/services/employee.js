@@ -352,7 +352,7 @@ SELECT DeptCode, PositionCode, BasicSalary, Status, RowVer
 FROM dbo.m_employee WITH (UPDLOCK) WHERE EmployeeId = @Id;`, { Id: employeeId });
         if (!cur) throw new BusinessError('対象の社員が見つかりません。');
 
-        if (e.rowVer && buf(cur.RowVer) !== e.rowVer) {
+        if (e.rowVer && !sameRowVer(cur.RowVer, e.rowVer)) {
           throw new BusinessError('他の利用者がこの社員を更新しました。画面を再表示してからやり直してください。');
         }
 
@@ -556,4 +556,21 @@ function trim(s) {
 
 function yen(v) {
   return Math.round(Number(v ?? 0)).toLocaleString('ja-JP');
+}
+
+/**
+ * 行のバージョン (RowVer) が読み込んだときと同じか。
+ * C# 版・Java 版と同じく不具合を修正: 以前は Buffer どうしを !== で比べていたため常に「違う」になり、
+ * 既存のデータを画面から保存すると必ず「他の利用者が…更新しました」で止まっていた。
+ * 画面から戻ってくる値は JSON にした Buffer ({ type: 'Buffer', data: [...] })・base64 文字列・Buffer のどれでもよい。
+ */
+function sameRowVer(current, given) {
+  const a = buf(current);
+  let b = null;
+  if (Buffer.isBuffer(given)) b = given;
+  else if (typeof given === 'string') b = Buffer.from(given, 'base64');
+  else if (given && Array.isArray(given.data)) b = Buffer.from(given.data);
+  else if (Array.isArray(given)) b = Buffer.from(given);
+  else if (given) b = buf(given);
+  return !!a && !!b && a.equals(b);
 }
