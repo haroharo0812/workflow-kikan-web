@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- ブラウザ版のインストーラー本体 (C# 版・Java 版のセットアップと同じ作り)。
+       Windows 10 / 11 に最初から入っている .NET Framework 4.8 で動かすことで、導入先に何も無くても起動できる。
+       中身 (サーバー・組み立て済みの画面・部品・Node.js) は payload.zip にして埋め込む。
+       payload.zip は installer\build-setup.ps1 が作る。 -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <AssemblyName>WorkflowKikanWeb_Setup</AssemblyName>
+    <RootNamespace>WorkflowKikanWeb.Setup</RootNamespace>
+    <ApplicationIcon>..\..\app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <AssemblyTitle>ワークフロー型基幹システム (ブラウザ版) セットアップ</AssemblyTitle>
+    <Product>ワークフロー型基幹システム (ブラウザ版)</Product>
+    <Version>1.0.0</Version>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <DebugType>none</DebugType>
+    <NoWarn>$(NoWarn);CS8632</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <PayloadPath Condition="'$(PayloadPath)' == ''">$(MSBuildProjectDirectory)\..\..\tmp\setup\payload.zip</PayloadPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <Reference Include="System.Data" />
+  </ItemGroup>
+
+  <!-- 配布物が無いときもビルドは通す (起動すると「配布物が含まれていません」と出る) -->
+  <ItemGroup Condition="Exists('$(PayloadPath)')">
+    <EmbeddedResource Include="$(PayloadPath)" LogicalName="payload.zip" />
+  </ItemGroup>
+
+</Project>
