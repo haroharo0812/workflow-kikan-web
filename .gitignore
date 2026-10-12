@@ -4,3 +4,6 @@ tmp/
 receipts/
 export/
 server/config.json
+installer/setup/bin/
+installer/setup/obj/
+package/WorkflowKikanWeb_Setup_*.exe

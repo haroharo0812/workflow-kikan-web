@@ -75,6 +75,23 @@ install.cmd
 
 消すときは `uninstall.cmd` です (データベースは残します)。
 
+### インストーラー EXE 1 つで入れる (Node.js 不要)
+
+配布用には、Node.js・部品・組み立て済みの画面をまとめて入れたセットアップ EXE を作れます。
+導入先に Node.js も npm も要りません (`npm install` も `npm run build` も走りません)。
+
+```
+pwsh -File installer\build-setup.ps1    # package\WorkflowKikanWeb_Setup_v1.0.0.exe (約 37 MB) を作る
+```
+
+- ウィザード: ようこそ → 設定 (インストール先・SQL Server・ODBC・ショートカット) → 環境の確認 → インストール → 完了 (サーバーを起動してブラウザで開く)
+- 置き方は `install.cmd` と同じ (`%LOCALAPPDATA%\Programs\WorkflowKikanWeb`、`start.cmd`・`server`・`web\dist`)。上から入れれば更新になり、`server\config.json`・証憑・出力は残す
+- **データベースは作らない** (C# 版・Java 版と共有。C# 版のセットアップが作る)。環境の確認で統制 DB があるかを見る
+- ODBC Driver for SQL Server が無ければ winget で入れる (このときだけ管理者の確認)。開発機の `server\config.json` は配布物に入れない
+- 「インストールされているアプリ」から削除できる (データベースは消さない)
+- 画面を出さずに入れる: `WorkflowKikanWeb_Setup_v1.0.0.exe /S [--dir パス] [--server インスタンス] [--no-shortcut] [--no-odbc] [--launch]` (ログは `%TEMP%\WorkflowKikanWeb_Setup.log`)
+- 動作確認: `powershell -File installer\setup-check.ps1 -OutDir <撮影先>` … デスクトップのショートカットからウィザードを最後まで操作して各画面を撮り、サーバーが応答するところまで確かめる
+
 ### 入れずに、この場で動かす
 
 ```
