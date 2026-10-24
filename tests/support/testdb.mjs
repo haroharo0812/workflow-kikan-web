@@ -53,6 +53,9 @@ function copy(source, target) {
   const moves = files.map((c, i) =>
     `MOVE N'${c[0].replace(/'/g, "''")}' TO N'${path.win32.join(data, target + (c[2] === 'L' ? `_log${i}.ldf` : `_${i}.mdf`))}'`).join(', ');
   sqlcmd(`RESTORE DATABASE [${target}] FROM DISK = ${lit} WITH REPLACE, ${moves};`);
+
+  // 復元した DB は元の DB の設定を引き継ぐ（AUTO_CLOSE ON の頃のバックアップなら ON のまま）ので、OFF にし直す
+  sqlcmd(`ALTER DATABASE [${target}] SET AUTO_CLOSE OFF;`);
 }
 
 /** 複製を作り、サーバー用の設定ファイルを書いてそのパスを返す。 */

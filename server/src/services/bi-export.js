@@ -382,6 +382,9 @@ async function ensureDatabase(target) {
     // データベース名は識別子なのでパラメーターにできない。角かっこで囲み、閉じかっこをエスケープする
     const safe = target.database.replace(/]/g, ']]');
     await con.query(`CREATE DATABASE [${safe}];`);
+
+    // SQL Server Express は新しい DB を AUTO_CLOSE ON で作るので、作った直後に OFF にする（使うたびに開き直して遅くなるのを防ぐ）
+    await con.query(`ALTER DATABASE [${safe}] SET AUTO_CLOSE OFF;`);
   } finally {
     await con.close();
   }
