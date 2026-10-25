@@ -1,0 +1,462 @@
+{
+ "out": "C:/Users/HideoA/Desktop/Calude/workflow-kikan-web/docs/_docsrc/img",
+ "width": 1440,
+ "height": 900,
+ "steps": [
+  {
+   "goto": "http://localhost:5191/"
+  },
+  {
+   "waitFor": "#loginId"
+  },
+  {
+   "fill": "#loginId",
+   "value": "admin"
+  },
+  {
+   "fill": "#password",
+   "value": "(初期パスワード。README 参照)"
+  },
+  {
+   "click": "button[type=submit]"
+  },
+  {
+   "waitFor": ".ks-nav"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "goto": "http://localhost:5191/bi/dashboard"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u8868\\u793a\\u8a2d\\u5b9a\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S59_bi-dashboard_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/report/trial"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u30ec\\u30a4\\u30a2\\u30a6\\u30c8\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S52_rep-trial_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/procurement/quotation"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u898b\\u7a4d\\u3092\\u767b\\u9332\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S12_proc-quotation_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/construction/project"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u5de5\\u4e8b\\u3092\\u767b\\u9332\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S19_const-project_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/board"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u63b2\\u793a\\u3092\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S03_board_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/task"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u4f9d\\u983c\\u3092\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S09_task_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/lot"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u30ed\\u30c3\\u30c8\\u3092\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S30_mfg-lot_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/sales/invoice"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u8acb\\u6c42\\u66f8\\u3092\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S15_ar-invoice_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/hr/employee"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u65b0\\u898f\\u767b\\u9332\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S46_hr-employee_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/group/company"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u4f1a\\u793e\\u3092\\u8ffd\\u52a0\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S61_group-company_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/hr/payroll"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u7d66\\u4e0e\\u8a08\\u7b97\\u3092\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S48_hr-payroll_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/sales/eb"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const T=\"\\u8ffd\\u52a0\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S17_ar-ebimport_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/group/consolidation"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u9023\\u7d50\\u30d1\\u30c3\\u30b1\\u30fc\\u30b8\\u3092\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S62_consol-package_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/system/master"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const T=\"\\u65b0\\u898f\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/procurement/order"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u767a\\u6ce8\\u3092\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S13_proc-order_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/bi/budget"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u4e88\\u7b97\\u3092\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S56_bi-budget_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/construction/estimate"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u7a4d\\u7b97\\u3092\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S20_const-estimate_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/accounting/journal"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u65b0\\u898f\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S39_acc-journal_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/sales/quotation"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u898b\\u7a4d\\u3092\\u4f5c\\u6210\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S11_sales-quotation_dlg"
+  },
+  {
+   "goto": "http://localhost:5191/construction/progress"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "wait": 500
+  },
+  {
+   "eval": "(()=>{const T=\"\\u67fb\\u5b9a\\u3092\\u4f5c\\u308b\";const b=[...document.querySelectorAll('.ks-main button')].find(x=>x.innerText.trim()===T||x.innerText.trim().endsWith(T)); if(b) b.click();})()"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S23_const-progress_dlg"
+  }
+ ]
+}

@@ -1,0 +1,1949 @@
+{
+ "out": "C:/Users/HideoA/Desktop/Calude/workflow-kikan-web/docs/_docsrc/img",
+ "width": 1440,
+ "height": 900,
+ "steps": [
+  {
+   "goto": "http://localhost:5191/"
+  },
+  {
+   "waitFor": "#loginId"
+  },
+  {
+   "wait": 800
+  },
+  {
+   "shot": "S00_login"
+  },
+  {
+   "fill": "#loginId",
+   "value": "admin"
+  },
+  {
+   "fill": "#password",
+   "value": "(初期パスワード。README 参照)"
+  },
+  {
+   "click": "button[type=submit]"
+  },
+  {
+   "waitFor": ".ks-nav"
+  },
+  {
+   "wait": 1500
+  },
+  {
+   "goto": "http://localhost:5191/menu"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S01_home-menu"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S01_home-menu_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/dashboard"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S02_dashboard"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S02_dashboard_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/board"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S03_board"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S03_board_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/expense/new"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S04_expense-new"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S04_expense-new_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/expense"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S05_expense-list"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S05_expense-list_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/approval"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S06_approval"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S06_approval_t1"
+  },
+  {
+   "goto": "http://localhost:5191/approval"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S06_approval_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/general/new"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S07_general-new"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S07_general-new_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/general"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S08_general-list"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S08_general-list_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/task"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S09_task"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S09_task_t1"
+  },
+  {
+   "goto": "http://localhost:5191/task"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S09_task_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/sales/product"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S10_sales-product"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S10_sales-product_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/sales/quotation"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S11_sales-quotation"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S11_sales-quotation_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/procurement/quotation"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S12_proc-quotation"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S12_proc-quotation_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/procurement/order"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S13_proc-order"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S13_proc-order_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/procurement/edi"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S14_proc-edi"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S14_proc-edi_t1"
+  },
+  {
+   "goto": "http://localhost:5191/procurement/edi"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S14_proc-edi_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/sales/invoice"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S15_ar-invoice"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S15_ar-invoice_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/sales/receipt"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S16_ar-receipt"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S16_ar-receipt_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/sales/eb"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S17_ar-ebimport"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S17_ar-ebimport_t1"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S17_ar-ebimport_t2"
+  },
+  {
+   "goto": "http://localhost:5191/sales/eb"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S17_ar-ebimport_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/sales/profit"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S18_sales-profit"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S18_sales-profit_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/construction/project"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S19_const-project"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S19_const-project_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/construction/estimate"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S20_const-estimate"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S20_const-estimate_t1"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S20_const-estimate_t2"
+  },
+  {
+   "goto": "http://localhost:5191/construction/estimate"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S20_const-estimate_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/construction/acceptance"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S21_const-acceptance"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S21_const-acceptance_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/construction/labor"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S22_const-labor"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S22_const-labor_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/construction/progress"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S23_const-progress"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S23_const-progress_t1"
+  },
+  {
+   "goto": "http://localhost:5191/construction/progress"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S23_const-progress_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/construction/cost"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S24_const-cost"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S24_const-cost_t1"
+  },
+  {
+   "goto": "http://localhost:5191/construction/cost"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S24_const-cost_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/construction/keishin"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S25_const-keishin"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S25_const-keishin_t1"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S25_const-keishin_t2"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[3]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S25_const-keishin_t3"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[4]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S25_const-keishin_t4"
+  },
+  {
+   "goto": "http://localhost:5191/construction/keishin"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S25_const-keishin_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/process"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S26_mfg-process"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S26_mfg-process_t1"
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/process"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S26_mfg-process_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/plan"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S27_mfg-plan"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S27_mfg-plan_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/mrp"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S28_mfg-mrp"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S28_mfg-mrp_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/load"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S29_mfg-load"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S29_mfg-load_t1"
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/load"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S29_mfg-load_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/lot"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S30_mfg-lot"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S30_mfg-lot_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/subcontract"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S31_mfg-subcontract"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S31_mfg-subcontract_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/inventory"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S32_mfg-inventory"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S32_mfg-inventory_t1"
+  },
+  {
+   "goto": "http://localhost:5191/manufacturing/inventory"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S32_mfg-inventory_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/spa/stores"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S33_spa-store"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S33_spa-store_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/spa/sales-plan"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S34_spa-salesplan"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S34_spa-salesplan_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/spa/sell-through"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S35_spa-sellthrough"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S35_spa-sellthrough_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/accounting/opening"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S36_acc-opening"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S36_acc-opening_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/accounting/journalize"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S37_acc-journalize"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S37_acc-journalize_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/accounting/voucher"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S38_acc-voucher"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S38_acc-voucher_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/accounting/journal"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S39_acc-journal"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S39_acc-journal_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/accounting/payable"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S40_acc-payable"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S40_acc-payable_t1"
+  },
+  {
+   "goto": "http://localhost:5191/accounting/payable"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S40_acc-payable_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/closing"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S41_closing"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S41_closing_t1"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S41_closing_t2"
+  },
+  {
+   "goto": "http://localhost:5191/closing"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S41_closing_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/tax"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S42_tax-return"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S42_tax-return_t1"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S42_tax-return_t2"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[3]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S42_tax-return_t3"
+  },
+  {
+   "goto": "http://localhost:5191/tax"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S42_tax-return_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/finance/note"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S43_fin-note"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S43_fin-note_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/finance/due"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S44_fin-duesched"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S44_fin-duesched_t1"
+  },
+  {
+   "goto": "http://localhost:5191/finance/due"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S44_fin-duesched_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/sales/eb/format"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S45_ar-ebformat"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S45_ar-ebformat_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/hr/employee"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S46_hr-employee"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S46_hr-employee_t1"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S46_hr-employee_t2"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[3]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S46_hr-employee_t3"
+  },
+  {
+   "goto": "http://localhost:5191/hr/employee"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S46_hr-employee_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/hr/assignment"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S47_hr-assignment"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S47_hr-assignment_t1"
+  },
+  {
+   "goto": "http://localhost:5191/hr/assignment"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S47_hr-assignment_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/hr/payroll"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S48_hr-payroll"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S48_hr-payroll_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/hr/withholding"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S49_hr-withholding"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S49_hr-withholding_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/report/detail"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S50_rep-detail"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S50_rep-detail_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/report/ledger"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S51_rep-ledger"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S51_rep-ledger_t1"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S51_rep-ledger_t2"
+  },
+  {
+   "goto": "http://localhost:5191/report/ledger"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S51_rep-ledger_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/report/trial"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S52_rep-trial"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S52_rep-trial_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/report/statement"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S53_rep-statement"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S53_rep-statement_t1"
+  },
+  {
+   "goto": "http://localhost:5191/report/statement"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S53_rep-statement_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/report/expense"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S54_rep-expense"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S54_rep-expense_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/report/layout"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S55_rep-layout"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S55_rep-layout_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/bi/budget"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S56_bi-budget"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S56_bi-budget_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/bi/variance"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S57_bi-variance"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S57_bi-variance_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/bi/management"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S58_bi-management"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S58_bi-management_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/bi/dashboard"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S59_bi-dashboard"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S59_bi-dashboard_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/bi/export"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S60_bi-export"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S60_bi-export_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/group/company"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S61_group-company"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S61_group-company_t1"
+  },
+  {
+   "goto": "http://localhost:5191/group/company"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S61_group-company_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/group/consolidation"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S62_consol-package"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S62_consol-package_t1"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S62_consol-package_t2"
+  },
+  {
+   "goto": "http://localhost:5191/group/consolidation"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S62_consol-package_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/group/worksheet"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S63_consol-worksheet"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S63_consol-worksheet_t1"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S63_consol-worksheet_t2"
+  },
+  {
+   "goto": "http://localhost:5191/group/worksheet"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S63_consol-worksheet_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/group/bi"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S64_consol-bi"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S64_consol-bi_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/group/tax"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S65_consol-tax"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S65_consol-tax_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/system/master"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_t1"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[2]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_t2"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[3]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_t3"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[4]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_t4"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[5]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_t5"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[6]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_t6"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[7]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_t7"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[8]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_t8"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[9]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_t9"
+  },
+  {
+   "goto": "http://localhost:5191/system/master"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S66_master_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/system/audit"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S67_audit"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S67_audit_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/system/cluster"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S68_cluster-monitor"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S68_cluster-monitor_t1"
+  },
+  {
+   "goto": "http://localhost:5191/system/cluster"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S68_cluster-monitor_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/system/db-load"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S69_sys-dbload"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S69_sys-dbload_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/system/db-usage"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S70_sys-dbusage"
+  },
+  {
+   "eval": "(()=>{const b=document.querySelector('.ks-main .tabs')?.children[1]; if(b) b.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S70_sys-dbusage_t1"
+  },
+  {
+   "goto": "http://localhost:5191/system/db-usage"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S70_sys-dbusage_sel",
+   "full": true
+  },
+  {
+   "goto": "http://localhost:5191/system/demo-data"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S71_sys-demodata"
+  },
+  {
+   "eval": "(()=>{const r=document.querySelector('.ks-main table.grid tbody tr.selectable'); if(r) r.click();})()"
+  },
+  {
+   "eval": "new Promise(r=>{let n=0,ok=0;const t=setInterval(()=>{const g=document.querySelector('.ks-nav')&&document.querySelector('.ks-main')&&document.querySelector('.ks-main').children.length>0&&!document.querySelector('.loading');ok=g?ok+1:0;if(ok>=3||n++>160){clearInterval(t);r(n)}},250)})"
+  },
+  {
+   "shot": "S71_sys-demodata_sel",
+   "full": true
+  }
+ ]
+}
